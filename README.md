@@ -37,6 +37,7 @@ fifths over `D` octaves: `N = m + m'`, `D = d + d'`, the unimodular identity
 | `fract_eq`, `pos_lt_iff` | The `n`th fifth sits at sorted position `n D mod N` |
 | `pos_mul` | Position `p` holds fifth `p m mod N`: the sorted circle is traversed by stepping `m` fifths |
 | `step` | From every note but the highest, the next note up is fifth `(n + m) mod N`, nothing lies between, and the step is either the above-1 comma `m α − d` or the reciprocal below-1 comma `d' − m' α` |
+| `floor_eq`, `octave` | The `n`th fifth spans `n D / N` octaves, and position `p` spans `p d mod D`: the octave counts step by `d` modulo `D` (7 modulo 31 in the 53-note circle) |
 | `smallest` | Fifth `m` is the lowest note above the tonic, at `m α − d`: the best above-1 comma below `N` |
 | `largest` | Fifth `m'` is the highest note, and the step back up to the octave is `d' − m' α`: the best below-1 comma below `N` |
 | `twoStep_12`, `twoStep_41`, `twoStep_53`, `twoStep_359`, `twoStep_665` | The hypotheses hold for `α = log₂(3/2)` with (12, 7; 7, 4; 5, 3), (41, 24; 12, 7; 29, 17), (53, 31; 12, 7; 41, 24), (359, 210; 53, 31; 306, 179), (665, 389; 359, 210; 306, 179) |
@@ -48,8 +49,6 @@ fifths over `D` octaves: `N = m + m'`, `D = d + d'`, the unimodular identity
   step sizes, and exactly two precisely when `N` is the sum of the previous above-1 and
   below-1 records. Here the record data is supplied as a hypothesis and checked for
   each circle, rather than derived from `α`.
-* The octave counts stepping by `d` modulo `D` (for example 7 modulo 31 in the
-  53-note circle).
 
 ## Building
 

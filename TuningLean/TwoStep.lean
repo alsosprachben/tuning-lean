@@ -14,7 +14,9 @@ above-1 record and `m'` (with `d'` octaves) is the previous below-1 record. Then
 * `step`: each step up the sorted circle goes from fifth `n` to fifth `(n + m) mod N`,
   no note lies in between, and the step is either the above-1 comma `m α - d` or the
   reciprocal below-1 comma `d' - m' α`.
-* `smallest`, `largest`, `wrap`: fifth `m` is the lowest note above the tonic (so `m` is
+* `floor_eq`, `octave`: the `n`th fifth spans `n D / N` octaves, and position `p` spans
+  `p d mod D` octaves, so the octave counts step by `d` modulo `D`.
+* `smallest`, `largest`: fifth `m` is the lowest note above the tonic (so `m` is
   the best above-1 comma below `N`), fifth `m'` is the highest note (the best below-1
   comma below `N`), and the step from it back up to the octave is `d' - m' α`.
 
@@ -246,6 +248,52 @@ theorem largest (h : TwoStep α N D m d m' d') :
     field_simp
     ring
 
+lemma D_pos (h : TwoStep α N D m d m' d') : 0 < D := by
+  have hb := h.hu_below
+  rw [h.hD]
+  rcases Nat.eq_zero_or_pos d' with h0 | h0
+  · rw [h0] at hb; simp at hb
+  · omega
+
+/-- **The octave count of the `n`th fifth**: `⌊n α⌋ = n D / N`. -/
+theorem floor_eq (h : TwoStep α N D m d m' d') {n : ℕ} (hn : n < N) :
+    ⌊(n : ℝ) * α⌋ = ((n * D / N : ℕ) : ℤ) := by
+  have hqr' : (n : ℝ) * D = N * (n * D / N : ℕ) + (n * D % N : ℕ) := by
+    exact_mod_cast (Nat.div_add_mod (n * D) N).symm
+  have hN0 : (N : ℝ) ≠ 0 := h.N_pos'.ne'
+  have e : ((⌊(n : ℝ) * α⌋ : ℤ) : ℝ) = ((n * D / N : ℕ) : ℝ) := by
+    rw [← Int.self_sub_fract, h.fract_eq hn]
+    field_simp
+    linear_combination hqr'
+  have e' : ((⌊(n : ℝ) * α⌋ : ℤ) : ℝ) = (((n * D / N : ℕ) : ℤ) : ℝ) := by
+    rw [Int.cast_natCast]; exact e
+  exact Int.cast_injective e'
+
+/-- **Stepping the octave count by `d`.** Sorted position `p` holds fifth `p m mod N`,
+which spans `p d mod D` octaves: the octave counts of the sorted circle increment by
+`d` modulo `D`, as the fifth counts increment by `m` modulo `N`. -/
+theorem octave (h : TwoStep α N D m d m' d') {p : ℕ} (hp : p < N) :
+    ⌊((p * m % N : ℕ) : ℝ) * α⌋ = ((p * d % D : ℕ) : ℤ) := by
+  have hn : p * m % N < N := Nat.mod_lt _ h.N_pos
+  rw [h.floor_eq hn]
+  congr 1
+  have hpm : N * (p * m / N) + p * m % N = p * m := Nat.div_add_mod _ _
+  have e1 : p * m % N * D + N * (p * m / N * D) = p + N * (p * d) := by
+    have e0 : p * m * D = p + N * (p * d) := by rw [mul_assoc, h.hu]; ring
+    rw [← e0]
+    calc _ = (N * (p * m / N) + p * m % N) * D := by ring
+      _ = p * m * D := by rw [hpm]
+  have hq : p * m % N * D / N + p * m / N * D = p * d := by
+    have e2 : (p * m % N * D + N * (p * m / N * D)) / N = (p + N * (p * d)) / N := by
+      rw [e1]
+    rwa [Nat.add_mul_div_left _ _ h.N_pos, Nat.add_mul_div_left _ _ h.N_pos,
+      Nat.div_eq_of_lt hp, zero_add] at e2
+  have hlt : p * m % N * D / N < D := by
+    apply Nat.div_lt_of_lt_mul
+    have := h.D_pos
+    nlinarith
+  rw [← hq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt]
+
 end TwoStep
 
 /-! ## The circles of the article
@@ -341,6 +389,13 @@ fifths further round, by a step of either the Pythagorean comma `12 α - 7` or t
 example : Int.fract ((12 : ℕ) * logb 2 (3 / 2)) = 12 * logb 2 (3 / 2) - 7 := by
   have := twoStep_53.smallest.1
   push_cast at this ⊢
+  exact this
+
+/-- **Example: octave stepping in the 53-note circle.** Position 5 holds fifth
+`5 · 12 mod 53 = 7`, which spans `5 · 7 mod 31 = 4` octaves. -/
+example : ⌊((7 : ℕ) : ℝ) * logb 2 (3 / 2)⌋ = 4 := by
+  have := twoStep_53.octave (p := 5) (by norm_num)
+  norm_num at this ⊢
   exact this
 
 end TuningLean
