@@ -189,6 +189,15 @@ the larger is `c` intervals less `⌊c D / N⌋` octaves.
 | `TwoStep.pairs_count` | The smaller size occurs from exactly `c` of the `N` positions, the larger from the other `N − c` |
 | `Kersting.kersting_pairs` | Kersting's "intervals in pairs" for 12 note scales: counts `12 − p(j)` and `p(j)`, with `p(j) = 7 j mod 12` (for major thirds, 8 Pythagorean ditones and 4 diminished 4ths) |
 
+## The semitones of Romantic Meantone (`Semitones.lean`)
+
+Romantic Meantone (the hybrid mean) is a chain of eleven fifths from C, all pure except B–F♯, so Kersting's Theorem 3 applies.
+
+| Theorem | Statement |
+|---|---|
+| `rm_semitones` | With pure octaves: the five apotomes (C–C♯, G–G♯, D–D♯, A–A♯, E–F) are each the Pythagorean apotome less half a syntonic comma; the five limmas on F♯, C♯, G♯, D♯, A♯ are each the Pythagorean limma plus half a syntonic comma; and B–C and F–F♯ are Pythagorean limmas: three semitone sizes |
+| `rm_S2`, `rm_kersting` | All twelve semitones are positive (Kersting's (S2)), so by his Theorem 3 the notes fall in chromatic order and each step is the semitone of `rm_semitones` |
+
 ## Not yet formalized
 
 * The psychoacoustic claims of the articles, such as the ease of converging on consonance
