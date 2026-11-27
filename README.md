@@ -157,6 +157,8 @@ Every other interval is a pure 5th or an octave.
 | `mean_gaps`, `even_split` | With the mean bridge and pure octaves the gaps are half a syntonic comma and half a syntonic comma plus a schisma (32805/32768): an even split to within one schisma; an exact split needs a bridge half a schisma narrower |
 | `third_pyth`, `third_bridge`, `third_gap2`, `hm_thirds` | The four thirds inside a chain are Pythagorean; the four crossing the bridge gap all equal the bridge third exactly; the four crossing the other gap are a schisma narrower |
 | `thirds_sum` | In any closed circle of 12 fifths the 12 thirds add up to 4 octaves (average 400 cents with pure octaves): a temperament only chooses which thirds are good |
+| `good_thirds_bound`, `at_most_eight`, `at_most_four` | With pure octaves and no fifth wider than pure, the thirds' improvements over the Pythagorean third add up to four Pythagorean commas, so at most 4 of the 12 thirds can be pure and at most 8 within half a syntonic comma of pure |
+| `hm_eight` | The hybrid mean reaches that limit: exactly 8 of its thirds are within half a syntonic comma of pure |
 | `stretch_gaps` | With stretched octaves, each octave's stretch comes twice off the bridge gap and five times off the other |
 
 ## Not yet formalized

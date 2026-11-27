@@ -27,6 +27,10 @@ Pitches are in octaves (base-2 logarithms). Positions run along the circle of fi
 * `thirds_sum`: in any closed circle of 12 fifths, the 12 thirds add up to 4 octaves, so
   their average is fixed (400 cents with pure octaves), and a temperament only chooses
   which thirds are good.
+* `good_thirds_bound`, `at_most_eight`, `at_most_four`, `hm_eight`: with pure octaves and no
+  fifth wider than pure, the thirds' improvements over the Pythagorean third always add up
+  to four Pythagorean commas, so at most 4 thirds can be pure and at most 8 within half a
+  syntonic comma of pure. The hybrid mean has exactly 8: two thirds of its thirds.
 * `stretch_gaps`: with stretched octaves (the hybrid mean on a piano), the stretch takes two
   octaves' worth off the bridge gap and five off the other.
 -/
@@ -232,6 +236,113 @@ theorem stretch_gaps (o : ℝ) :
   rw [fifth_gap1, fifth_gap2, mean3_eq]
   unfold schisma pyth synt
   constructor <;> ring
+
+/-! ## How many thirds can be good -/
+
+/-- **The thirds share a fixed budget.** In a closed circle of 12 fifths with pure octaves and
+no fifth wider than pure, the thirds within `t` of pure (or narrower) number `k` with
+`k (synt - t) ≤ 4 pyth`: each third improves on the Pythagorean third by the shortfalls of
+its four fifths, and those improvements always add up to four Pythagorean commas. -/
+theorem good_thirds_bound (f : ℕ → ℝ) (t : ℝ) (hclose : ∑ i ∈ range 12, f i = 7)
+    (hnarrow : ∀ i < 12, f i ≤ P) :
+    (((range 12).filter fun i => third f 1 i ≤ L + t).card : ℝ) * (synt - t) ≤ 4 * pyth := by
+  classical
+  have hnn : ∀ i ∈ range 12, 0 ≤ 4 * P - 2 - third f 1 i := by
+    intro i _
+    have h := fun j => hnarrow (j % 12) (Nat.mod_lt _ (by norm_num))
+    unfold third
+    linarith [h i, h (i + 1), h (i + 2), h (i + 3)]
+  have htot : ∑ i ∈ range 12, (4 * P - 2 - third f 1 i) = 4 * pyth := by
+    rw [Finset.sum_sub_distrib, thirds_sum f 1 (by rw [hclose]; ring)]
+    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    unfold pyth; push_cast; ring
+  have hsub := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset
+    (fun i => third f 1 i ≤ L + t) (range 12)) (fun i hi _ => hnn i hi)
+  have hcard := Finset.card_nsmul_le_sum ((range 12).filter fun i => third f 1 i ≤ L + t)
+    (fun i => 4 * P - 2 - third f 1 i) (synt - t) (by
+      intro i hi
+      have := (Finset.mem_filter.1 hi).2
+      unfold synt; linarith)
+  rw [nsmul_eq_mul] at hcard
+  linarith
+
+/-- Nine thirds of half a syntonic comma exceed four Pythagorean commas: `8 pyth < 9 synt`. -/
+lemma eight_pyth_lt : 8 * pyth < 9 * synt := by
+  have h : 9 * synt - 8 * pyth = logb 2 (2 ^ 116 / (3 ^ 60 * 5 ^ 9)) := by
+    rw [show (2 ^ 116 / (3 ^ 60 * 5 ^ 9) : ℝ) = 2 ^ 38 / ((3 / 2) ^ 60 * (5 / 4) ^ 9) by norm_num,
+      Real.logb_div (x := 2 ^ 38) (y := (3 / 2) ^ 60 * (5 / 4) ^ 9) (by norm_num) (by norm_num),
+      Real.logb_mul (x := (3 / 2) ^ 60) (y := (5 / 4) ^ 9) (by norm_num) (by norm_num),
+      Real.logb_pow, Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    unfold synt pyth P L; push_cast; ring
+  have : 0 < logb 2 (2 ^ 116 / (3 ^ 60 * 5 ^ 9)) :=
+    Real.logb_pos (by norm_num) (by norm_num)
+  linarith
+
+/-- Five pure thirds exceed four Pythagorean commas: `4 pyth < 5 synt`. -/
+lemma four_pyth_lt : 4 * pyth < 5 * synt := by
+  have h : 5 * synt - 4 * pyth = logb 2 (2 ^ 56 / (3 ^ 28 * 5 ^ 5)) := by
+    rw [show (2 ^ 56 / (3 ^ 28 * 5 ^ 5) : ℝ) = 2 ^ 18 / ((3 / 2) ^ 28 * (5 / 4) ^ 5) by norm_num,
+      Real.logb_div (x := 2 ^ 18) (y := (3 / 2) ^ 28 * (5 / 4) ^ 5) (by norm_num) (by norm_num),
+      Real.logb_mul (x := (3 / 2) ^ 28) (y := (5 / 4) ^ 5) (by norm_num) (by norm_num),
+      Real.logb_pow, Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    unfold synt pyth P L; push_cast; ring
+  have : 0 < logb 2 (2 ^ 56 / (3 ^ 28 * 5 ^ 5)) :=
+    Real.logb_pos (by norm_num) (by norm_num)
+  linarith
+
+/-- **At most 8 good thirds.** With pure octaves and no fifth wider than pure, at most 8 of
+the 12 thirds lie within half a syntonic comma of pure: two thirds of them, never more. -/
+theorem at_most_eight (f : ℕ → ℝ) (hclose : ∑ i ∈ range 12, f i = 7)
+    (hnarrow : ∀ i < 12, f i ≤ P) :
+    ((range 12).filter fun i => third f 1 i ≤ L + synt / 2).card ≤ 8 := by
+  classical
+  by_contra h
+  have h9 : (9 : ℝ) ≤ ((range 12).filter fun i => third f 1 i ≤ L + synt / 2).card := by
+    exact_mod_cast (by omega : 9 ≤ ((range 12).filter fun i => third f 1 i ≤ L + synt / 2).card)
+  have hb := good_thirds_bound f (synt / 2) hclose hnarrow
+  nlinarith [eight_pyth_lt, synt_pos]
+
+/-- **At most 4 pure thirds.** With pure octaves and no fifth wider than pure, at most 4 of
+the 12 thirds are pure or narrower. -/
+theorem at_most_four (f : ℕ → ℝ) (hclose : ∑ i ∈ range 12, f i = 7)
+    (hnarrow : ∀ i < 12, f i ≤ P) :
+    ((range 12).filter fun i => third f 1 i ≤ L).card ≤ 4 := by
+  classical
+  by_contra h
+  have h5 : (5 : ℝ) ≤ ((range 12).filter fun i => third f 1 i ≤ L).card := by
+    exact_mod_cast (by omega : 5 ≤ ((range 12).filter fun i => third f 1 i ≤ L).card)
+  have hb := good_thirds_bound f 0 hclose (by simpa using hnarrow)
+  simp only [add_zero, sub_zero] at hb
+  nlinarith [four_pyth_lt, synt_pos]
+
+/-- No fifth of the hybrid mean is wider than pure. -/
+lemma hm_narrow : ∀ i < 12, fifth 1 mean3 i ≤ P := by
+  intro i hi
+  obtain ⟨h1, h2⟩ := mean_gaps
+  by_cases h5 : i = 5
+  · subst h5; linarith [synt_pos]
+  by_cases h11 : i = 11
+  · subst h11; linarith [synt_pos, schisma_pos]
+  rw [fifth_pure 1 mean3 hi h5 h11]
+
+/-- **The hybrid mean reaches the limit**: exactly 8 of its thirds lie within half a
+syntonic comma of pure, the most any 12 note tuning with pure octaves and no wide fifth
+can have. -/
+theorem hm_eight :
+    ((range 12).filter fun i => third (fifth 1 mean3) 1 i ≤ L + synt / 2).card = 8 := by
+  classical
+  apply le_antisymm (at_most_eight _ (by rw [fifth_sum]; ring) hm_narrow)
+  obtain ⟨-, hb, hg⟩ := hm_thirds
+  have hsub : ({2, 3, 4, 5, 8, 9, 10, 11} : Finset ℕ) ⊆
+      (range 12).filter fun i => third (fifth 1 mean3) 1 i ≤ L + synt / 2 := by
+    intro i hi
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+    rw [Finset.mem_filter, Finset.mem_range]
+    refine ⟨by omega, ?_⟩
+    by_cases hlow : i ≤ 5
+    · rw [hb i (by omega)]
+    · rw [hg i (by omega)]; linarith [schisma_pos]
+  exact le_trans (by decide) (Finset.card_le_card hsub)
 
 end HybridMean
 
