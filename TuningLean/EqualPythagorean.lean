@@ -1,4 +1,6 @@
-/-
+import Mathlib
+
+/-!
 # Equal Pythagorean Temperament
 
 Formal statements from the article "Equal Pythagorean Temperament"
@@ -20,7 +22,6 @@ Main results:
 * `comma_mul`, `steps_53` : the two step sizes of a two-step circle differ by that
                           circle's own comma (the algebraic half of the step theorem).
 -/
-import Mathlib
 
 open Real
 

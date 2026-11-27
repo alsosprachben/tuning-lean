@@ -3,8 +3,9 @@
 Lean 4 / Mathlib formalization of the mathematics in
 [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
 
-The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagorean.lean)
-and [`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean). They use no `sorry` and only
+The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagorean.lean),
+[`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean), and
+[`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean). They use no `sorry` and only
 Lean's standard axioms.
 
 ## Proven
@@ -56,10 +57,23 @@ circle is the sum of the two records.
 | `commaSpace_12`, `commaSpace_41`, `commaSpace_53`, `commaSpace_359`, `commaSpace_665` | Those circles are in the comma space of the fifth, with their records (12: 7 and 5; 41: 12 and 29; 53: 12 and 41; 359: 53 and 306; 665: 359 and 306) |
 | `log2_fifth_bounds` | `389/665 < log₂(3/2) < 9126/15601`, from exact comparisons of powers of 2 and 3 |
 
+## The three-gap theorem (`ThreeGap.lean`)
+
+For an irrational interval and any circle of `N ≥ 2` notes, let `u` be the note with the
+smallest upward comma and `v` the note with the smallest downward comma, with
+`a = fract (u α)` and `b = 1 − fract (v α)`.
+
+| Theorem | Statement |
+|---|---|
+| `gap_a`, `gap_b`, `gap_ab` | The step up from note `n` is `a` when `n + u < N`, `b` when `v ≤ n`, and `a + b` otherwise |
+| `le_sum`, `gaps_subset` | Always `N ≤ u + v`, and every step is `a`, `b`, or `a + b` |
+| `gaps_two`, `gaps_three` | The step sizes are exactly `{a, b}` when `N = u + v`, and the three distinct values `{a, b, a + b}` when `N < u + v` |
+| `unimodular` | Two step sizes force the unimodular identity `u q = v p + 1` |
+| `TwoStep.toCommaSpace` | Every circle satisfying `TwoStep` is in comma space |
+| `twoGap_iff_commaSpace`, `three_gap` | **A circle has exactly two step sizes if and only if it is in comma space; otherwise it has three** |
+
 ## Not yet formalized
 
-* That every circle *outside* comma space has three step sizes (the rest of the
-  three-gap theorem).
 * That comma space is exactly the convergents and semiconvergents of the continued
   fraction of `α`.
 

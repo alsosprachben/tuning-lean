@@ -1,4 +1,7 @@
-/-
+import Mathlib
+import TuningLean.EqualPythagorean
+
+/-!
 # The two-step structure of the circles of comma space
 
 For an interval with base-2 logarithm `α` (for the fifth, `α = log₂(3/2)`), a circle of
@@ -36,8 +39,6 @@ comma space never ends when `α` is irrational. For the fifth this gives the cir
 Not covered: that every circle *outside* comma space has three step sizes (the rest of
 the three-gap theorem).
 -/
-import Mathlib
-import TuningLean.EqualPythagorean
 
 open Real
 
