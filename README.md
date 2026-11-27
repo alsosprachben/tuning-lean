@@ -7,8 +7,9 @@ The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagore
 [`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean),
 [`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean),
 [`TuningLean/Inharmonicity.lean`](TuningLean/Inharmonicity.lean),
-[`TuningLean/Records.lean`](TuningLean/Records.lean), and
-[`TuningLean/ContinuedFraction.lean`](TuningLean/ContinuedFraction.lean). They use no `sorry` and only
+[`TuningLean/Records.lean`](TuningLean/Records.lean),
+[`TuningLean/ContinuedFraction.lean`](TuningLean/ContinuedFraction.lean), and
+[`TuningLean/Chains.lean`](TuningLean/Chains.lean). They use no `sorry` and only
 Lean's standard axioms.
 
 ## Proven
@@ -111,6 +112,23 @@ fraction is computed by the Gauss map (`ζₖ₊₁ = 1 / fract ζₖ`, `aₖ = 
 continuants, and convergents are Mathlib's (`GenContFract.of α`, `α.convergent k`).
 `commaSpace_fifth_iff_isRecord` and `commaSpace_fifth_iff_semiconvergent` state these for
 the fifth.
+
+## Chains of fifths connected by octaves (`Chains.lean`)
+
+The Clavitone method builds a fixed tuning from long chains of one interval connected by
+another. Number the keys `0, 1, 2, …`: a fifth is 7 keys and an octave 12, so the fifths
+form 7 parallel chains (keys `≡ r (mod 7)`), and an octave connects chain `r` to chain
+`r + 5 (mod 7)`. In general, a chain interval of `a` keys is connected by `b`-key steps.
+Pitches are in octaves (base-2 logarithms).
+
+| Theorem | Statement |
+|---|---|
+| `connected` | For coprime `a`, `b`, the chains connected by `b`-steps reach every key of any keyboard of at least `a + b − 1` keys |
+| `keyboard_18`, `not_connected_17`, `keyboard_88` | Fifths and octaves span 18 keys but not 17, and so span an 88-key piano |
+| `octave_const` | With pure chain intervals, every `b`-step from the same chain has the same size, wherever it is played |
+| `octave_sum`, `octaves_sum_fifth` | The `a` connector sizes add up to exactly `b` chain intervals: with pure fifths, the 7 octaves together span exactly 12 pure fifths |
+| `exists_tuning`, `exists_tuning_fifth` | Conversely (for coprime `a`, `b`), any connector sizes with that sum are realised by a tuning with pure chain intervals, unique given one note: the Pythagorean comma can be spread across the 7 octaves in any proportion |
+| `equal_octaves_eq_stretch` | If the 7 octaves are equal, each is the Equal Pythagorean octave `2 s*` |
 
 ## Not yet formalized
 
