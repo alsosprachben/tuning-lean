@@ -162,6 +162,16 @@ Every other interval is a pure 5th or an octave.
 | `helm_gaps`, `helm_thirds`, `helmX_eq`, `helm_four` | Stretched Helmholtz is the same circle with the schismatic bridge 8192/6561: one tempered fifth (B–F♯) carrying the comma less seven octave stretches; the thirds on D, A, E, B a schisma narrower than pure with pure octaves, widening by five octave stretches on a piano, and the four of them reaching the limit of pure thirds |
 | `stretch_gaps` | With stretched octaves, each octave's stretch comes twice off the bridge gap and five times off the other |
 
+## Kersting's Theorem 2 (`Kersting.lean`)
+
+Götz Kersting, ["The Mathematical Structure of Pythagorean-like Tuning Systems"](https://doi.org/10.1007/s00283-025-10478-y), *The Mathematical Intelligencer* (2025), Theorem 2, derived as the `N = 12` case of `TwoStep`. The apotome `φ⁷/o⁴` is the above-1 record (7 fifths over 4 octaves) and the limma `o³/φ⁵` the reciprocal below-1 record (5 fifths over 3 octaves); his condition (S1), that both exceed 1, is exactly the two-step sign condition.
+
+| Theorem | Statement |
+|---|---|
+| `kersting_twoStep` | (S1) gives `TwoStep (log_o φ) 12 7 7 4 5 3`, for any fifth `φ` and octave `o > 1` |
+| `kersting_two` | Kersting's Theorem 2: each note `φ^k / o^⌊7k/12⌋` lies in `[1, o)`; the notes are ordered by `7k mod 12`; each chromatic step goes from note `k` to note `k + 7 (mod 12)`, with nothing between, and is the apotome if `k + 7 < 12` and the limma otherwise; and the top note steps to the octave by a limma |
+| `kersting_pythagorean`, `kersting_equalPythagorean` | Pythagorean tuning and Equal Pythagorean (Cordier's temperament) satisfy (S1) |
+
 ## Not yet formalized
 
 * Kersting's Theorem 3 (irregular temperaments, with unequal fifths), and the "intervals
