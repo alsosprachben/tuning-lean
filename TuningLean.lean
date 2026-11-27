@@ -9,3 +9,4 @@ import TuningLean.HybridMean
 import TuningLean.Kersting
 import TuningLean.Pairs
 import TuningLean.Semitones
+import TuningLean.Baroque

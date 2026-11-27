@@ -198,6 +198,16 @@ Romantic Meantone (the hybrid mean) is a chain of eleven fifths from C, all pure
 | `rm_semitones` | With pure octaves: the five apotomes (C–C♯, G–G♯, D–D♯, A–A♯, E–F) are each the Pythagorean apotome less half a syntonic comma; the five limmas on F♯, C♯, G♯, D♯, A♯ are each the Pythagorean limma plus half a syntonic comma; and B–C and F–F♯ are Pythagorean limmas: three semitone sizes |
 | `rm_S2`, `rm_kersting` | All twelve semitones are positive (Kersting's (S2)), so by his Theorem 3 the notes fall in chromatic order and each step is the semitone of `rm_semitones` |
 
+## Baroque Clavitone (`Baroque.lean`)
+
+Baroque Clavitone is the hybrid circle with a pure 5/4 bridge (C–E): chain one B♭ F C G D A, chain two E B F♯ C♯ G♯ D♯.
+
+| Theorem | Statement |
+|---|---|
+| `bq_gaps` | With pure octaves, the gap A–E is a syntonic comma narrow and D♯–B♭ a schisma narrow |
+| `bq_thirds`, `bq_four` | The 3rds on C, G, D, A are pure, those on F♯, C♯, G♯, D♯ a schisma short of Pythagorean, and the rest Pythagorean: the limit of four pure 3rds |
+| `bq_semitones`, `bq_kersting` | By Kersting's Theorem 3, the semitones are five just chromatic semitones 135/128 (on B♭, F, C, G, D), five just diatonic semitones 16/15 (on E, B, F♯, C♯, G♯), and two Pythagorean limmas 256/243 (on A and D♯), in chromatic order |
+
 ## Not yet formalized
 
 * The psychoacoustic claims of the articles, such as the ease of converging on consonance
