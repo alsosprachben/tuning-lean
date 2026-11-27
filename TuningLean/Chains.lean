@@ -1,5 +1,5 @@
 import Mathlib
-import TuningLean.EqualPythagorean
+import TuningLean.TwoStep
 
 /-!
 # Chains of fifths connected by octaves
@@ -30,6 +30,13 @@ connecting interval of `b` keys.
 * `connector_forced`, `pure_thirds_octave`: when `a` divides `b`, the connector is forced
   to `b / a` chain intervals. With pure 5/4 thirds, every octave is three thirds, 125/64,
   short of a pure octave by the lesser diesis 128/125.
+* Major thirds in a pure-fifth tuning (`third_eq`, `thirds_sum`, `thirds_tradeoff`,
+  `exists_thirds`, `exists_pure_third`): every third is four pure fifths less two octaves,
+  so it is tempered by the comma distribution. The seven thirds always add up to four pure
+  fifths (about 401.1 cents on average), so narrowing one widens another; any seven sizes
+  with that sum are realisable, and a pure 5/4 is reachable with no octave narrower than
+  pure. With pure octaves, two pure thirds of an augmented triad force the third to 32/25
+  (`augmented_triad`).
 
 Pitches are measured in octaves (base-2 logarithms of frequency).
 -/
@@ -416,6 +423,157 @@ theorem pure_thirds_octave {L x : ℕ} {t : ℕ → ℝ} (ht : PureChains 4 L t 
     rw [Real.logb_pow]
   rw [h3, ← Real.logb_mul (by norm_num) (by norm_num)]
   norm_num
+
+/-! ## Major thirds in a pure-fifth tuning -/
+
+section Thirds
+
+variable {L : ℕ} {t : ℕ → ℝ} {φ : ℝ}
+
+/-- The octave of chain `r`: the 12-key step from key `r`. -/
+noncomputable def oct (t : ℕ → ℝ) (r : ℕ) : ℝ := t (r + 12) - t r
+
+/-- **One third size per chain.** With pure fifths, every major third (4 keys) from the
+same chain of fifths has the same size, wherever it is played. -/
+theorem third_const (ht : PureChains 7 L t φ) {x : ℕ} (hx : x + 4 < L) :
+    t (x + 4) - t x = t (x % 7 + 4) - t (x % 7) :=
+  octave_const ht hx
+
+/-- **Every third is tempered from the fifths and octaves.** A major third is four fifths
+up and two octaves down (`4·7 - 2·12 = 4`): with pure fifths, the third from key `x` is four
+pure fifths less the octaves of chains `x + 2` and `x + 4`. -/
+theorem third_eq (ht : PureChains 7 L t φ) {x : ℕ} (hx : x + 16 < L) :
+    t (x + 4) - t x = 4 * φ - oct t ((x + 2) % 7) - oct t ((x + 4) % 7) := by
+  have h1 : t (x + 2 + 12) = t x + 2 * φ := by
+    have := chain_formula ht 2 x (by omega)
+    rw [show x + 2 + 12 = x + 7 * 2 by ring]; push_cast at this; linarith
+  have h2 : t (x + 4 + 12) = t (x + 2) + 2 * φ := by
+    have := chain_formula ht 2 (x + 2) (by omega)
+    rw [show x + 4 + 12 = x + 2 + 7 * 2 by ring]; push_cast at this; linarith
+  have o1 := octave_const (b := 12) ht (x := x + 2) (by omega)
+  have o2 := octave_const (b := 12) ht (x := x + 4) (by omega)
+  unfold oct
+  linarith
+
+/-- **The seven thirds always span four pure fifths.** With pure fifths, the thirds of the
+seven chains add up to exactly `4 φ`, however the comma is spread across the octaves. -/
+theorem thirds_sum (ht : PureChains 7 L t φ) (hL : 11 ≤ L) :
+    ∑ r ∈ range 7, (t (r + 4) - t r) = 4 * φ := by
+  have := octave_sum (b := 4) ht (by norm_num) (by omega)
+  push_cast at this
+  exact this
+
+/-- **Tempering one third purer widens another.** With pure fifths, if some third is
+narrower than the average `4 φ / 7`, another is wider than it. -/
+theorem thirds_tradeoff (ht : PureChains 7 L t φ) (hL : 11 ≤ L)
+    (h : ∃ r < 7, t (r + 4) - t r < 4 * φ / 7) : ∃ r < 7, 4 * φ / 7 < t (r + 4) - t r := by
+  by_contra hc
+  simp only [not_exists, not_and, not_lt] at hc
+  obtain ⟨r, hr, hlt⟩ := h
+  have := Finset.sum_lt_sum (s := range 7) (f := fun r => t (r + 4) - t r)
+    (g := fun _ => 4 * φ / 7) (fun i hi => hc i (Finset.mem_range.1 hi))
+    ⟨r, Finset.mem_range.2 hr, hlt⟩
+  rw [thirds_sum ht hL] at this
+  simp at this
+  linarith
+
+/-- **Equal octaves give equal thirds of `4 φ / 7`**: the Equal Pythagorean third. -/
+theorem third_equal_octaves (ht : PureChains 7 L t φ) {x : ℕ} (hx : x + 16 < L)
+    (ho : ∀ r < 7, oct t r = 12 * φ / 7) : t (x + 4) - t x = 4 * φ / 7 := by
+  rw [third_eq ht hx, ho _ (Nat.mod_lt _ (by norm_num)), ho _ (Nat.mod_lt _ (by norm_num))]
+  ring
+
+/-- **Any seven third sizes spanning four pure fifths are realised** by a tuning with pure
+fifths, unique given one note; the octaves then follow from `third_eq`. -/
+theorem exists_thirds (T : ℕ → ℝ) (hT : ∑ r ∈ range 7, T r = 4 * φ) (t₀ : ℝ) :
+    ∃ t : ℕ → ℝ, t 0 = t₀ ∧ (∀ x, t (x + 7) = t x + φ) ∧
+      ∀ x, t (x + 4) - t x = T (x % 7) :=
+  exists_tuning (a := 7) (b := 4) (by norm_num) (by norm_num) T (by push_cast; exact hT) t₀
+
+/-- The Equal Pythagorean third `4 log₂(3/2) / 7` is about 401.1 cents: wider than the
+equal-tempered third (400 cents), and much wider than a pure 5/4 (386.3 cents). -/
+theorem equal_pyth_third_cents :
+    (401.1 : ℝ) < 1200 * (4 * logb 2 (3 / 2) / 7) ∧
+      1200 * (4 * logb 2 (3 / 2) / 7) < 401.2 := by
+  obtain ⟨lo, hi⟩ := log2_fifth_bounds
+  constructor <;> linarith
+
+/-- **With pure fifths, the thirds cannot all be narrower than equal temperament's**: some
+third is wider than 1/3 octave (400 cents). -/
+theorem exists_third_wider_than_et (ht : PureChains 7 L t (logb 2 (3 / 2))) (hL : 11 ≤ L) :
+    ∃ r < 7, 1 / 3 < t (r + 4) - t r := by
+  by_contra hc
+  simp only [not_exists, not_and, not_lt] at hc
+  have := Finset.sum_le_sum (s := range 7) (f := fun r => t (r + 4) - t r)
+    (g := fun _ => (1 / 3 : ℝ)) (fun i hi => hc i (Finset.mem_range.1 hi))
+  rw [thirds_sum ht hL] at this
+  simp at this
+  linarith [log2_fifth_bounds.1]
+
+/-- `log₂(5/4) < 4 log₂(3/2) - 2`: a pure third is narrower than the Pythagorean ditone
+81/64. -/
+lemma log2_third_lt : logb 2 (5 / 4) < 4 * logb 2 (3 / 2) - 2 := by
+  have : 4 * logb 2 (3 / 2) - 2 = logb 2 (81 / 64) := by
+    rw [show (81 / 64 : ℝ) = (3 / 2) ^ 4 / 2 ^ 2 by norm_num,
+      Real.logb_div (x := (3 / 2) ^ 4) (y := 2 ^ 2) (by norm_num) (by norm_num),
+      Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    push_cast; ring
+  rw [this]
+  exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+
+/-- `5 - 8 log₂(3/2) < log₂(5/4)`: 5/4 is wider than 8192/6561. -/
+lemma lt_log2_third : 5 - 8 * logb 2 (3 / 2) < logb 2 (5 / 4) := by
+  have : 5 - 8 * logb 2 (3 / 2) = logb 2 (8192 / 6561) := by
+    rw [show (8192 / 6561 : ℝ) = 2 ^ 5 / (3 / 2) ^ 8 by norm_num,
+      Real.logb_div (x := 2 ^ 5) (y := (3 / 2) ^ 8) (by norm_num) (by norm_num),
+      Real.logb_pow, Real.logb_pow,
+      Real.logb_self_eq_one (by norm_num)]
+    push_cast; ring
+  rw [this]
+  exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+
+/-- **A pure third is within reach.** There is a tuning with pure fifths in which no octave
+is narrower than pure and the third from key 0 is a pure 5/4: put most of the comma into
+the two octaves that the third crosses. -/
+theorem exists_pure_third :
+    ∃ t : ℕ → ℝ, (∀ x, t (x + 7) = t x + logb 2 (3 / 2)) ∧
+      (∀ x, 1 ≤ t (x + 12) - t x) ∧ t 4 - t 0 = logb 2 (5 / 4) := by
+  set φ := logb 2 (3 / 2)
+  set ℓ := logb 2 (5 / 4)
+  set A := (4 * φ - ℓ) / 2
+  set B := (8 * φ + ℓ) / 5
+  have hA : 1 ≤ A := by have := log2_third_lt; simp only [A]; linarith
+  have hB : 1 ≤ B := by have := lt_log2_third; simp only [B]; linarith
+  set O : ℕ → ℝ := fun r => if r = 2 ∨ r = 4 then A else B
+  have hO : ∑ r ∈ range 7, O r = 12 * φ := by
+    simp [O, Finset.sum_range_succ, A, B]; ring
+  obtain ⟨t, -, ht7, ht12⟩ := exists_tuning_fifth O hO 0
+  refine ⟨t, ht7, fun x => ?_, ?_⟩
+  · rw [ht12]; simp only [O]; split_ifs <;> assumption
+  · have hp : PureChains 7 20 t φ := fun x _ => ht7 x
+    have := third_eq hp (x := 0) (by norm_num)
+    have o2 : oct t 2 = A := by unfold oct; rw [ht12]; simp [O]
+    have o4 : oct t 4 = A := by unfold oct; rw [ht12]; simp [O]
+    simp only [zero_add, Nat.reduceMod] at this
+    rw [this, o2, o4]; simp only [A]; ring
+
+end Thirds
+
+/-! ## Major thirds with pure octaves -/
+
+/-- **Two pure thirds in an augmented triad force the third to absorb the diesis.** With
+pure octaves (every 12-key step exactly 1), the three thirds of an augmented triad add up
+to an octave; if two are pure 5/4, the third is 32/25, wider than pure by the lesser diesis
+128/125. -/
+theorem augmented_triad {L x : ℕ} {t : ℕ → ℝ} (ht : PureChains 12 L t 1) (hx : x + 12 < L)
+    (h1 : t (x + 4) - t x = logb 2 (5 / 4)) (h2 : t (x + 8) - t (x + 4) = logb 2 (5 / 4)) :
+    t (x + 12) - t (x + 8) = logb 2 (5 / 4) + logb 2 (128 / 125) := by
+  have h12 := ht x hx
+  have h3 : 3 * logb 2 (5 / 4) + logb 2 (128 / 125) = 1 := by
+    rw [show (3 : ℝ) * logb 2 (5 / 4) = logb 2 ((5 / 4) ^ 3) by rw [Real.logb_pow]; norm_num,
+      ← Real.logb_mul (by norm_num) (by norm_num)]
+    norm_num
+  linarith
 
 end Chains
 

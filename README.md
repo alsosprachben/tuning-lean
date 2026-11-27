@@ -133,6 +133,13 @@ Pitches are in octaves (base-2 logarithms).
 | `equal_octaves_eq_stretch` | If the 7 octaves are equal, each is the Equal Pythagorean octave `2 s*` |
 | `connector_forced` | If `a` divides `b`, the `b`-step stays on its own chain and is forced to be exactly `b / a` chain intervals, leaving no freedom to absorb a comma |
 | `pure_thirds_octave` | With pure 5/4 major thirds, every 12-key octave is 125/64, short of a pure octave by the lesser diesis 128/125 |
+| `third_const`, `third_eq` | With pure fifths, each major third has one size per chain, and is four pure fifths less the octaves of chains `x + 2` and `x + 4`: every third is tempered from the fifths and octaves |
+| `thirds_sum`, `thirds_tradeoff` | The seven thirds always add up to four pure fifths, whatever the comma distribution, so tempering one third narrower than the average widens another |
+| `third_equal_octaves`, `equal_pyth_third_cents` | With equal octaves every third is `4 log₂(3/2) / 7`, about 401.1 cents |
+| `exists_third_wider_than_et` | With pure fifths, some third is always wider than equal temperament's 400 cents |
+| `exists_thirds` | Any seven third sizes adding up to four pure fifths are realised by a tuning with pure fifths |
+| `exists_pure_third` | A pure 5/4 third is possible with pure fifths and no octave narrower than pure, by putting most of the comma into the two octaves the third crosses |
+| `augmented_triad` | With pure octaves, if two thirds of an augmented triad are pure, the third is 32/25, wider than pure by the lesser diesis |
 
 ## Not yet formalized
 
