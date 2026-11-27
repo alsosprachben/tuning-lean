@@ -7,3 +7,4 @@ import TuningLean.ContinuedFraction
 import TuningLean.Chains
 import TuningLean.HybridMean
 import TuningLean.Kersting
+import TuningLean.Pairs

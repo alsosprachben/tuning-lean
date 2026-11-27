@@ -175,10 +175,28 @@ Götz Kersting, ["The Mathematical Structure of Pythagorean-like Tuning Systems"
 | `Irregular.step_eq`, `Irregular.sum_ρ` | His equations (18) and (15), which hold even without (S2) |
 | `Irregular.kersting_three_converse`, `Irregular.kersting_three_unique` | The converse: every chromatic scale `0 < r₁ < ⋯ < r₁₁ < O` arises from unique positive fifths satisfying (S2) |
 
+## Intervals in pairs (`Pairs.lean`)
+
+In any two-step circle (every circle of comma space), every interval of `j` steps takes only
+two sizes, which differ by exactly the circle's comma `ε = N α − D`. With `c = j m mod N`,
+the larger is `c` intervals less `⌊c D / N⌋` octaves.
+
+| Theorem | Statement |
+|---|---|
+| `TwoStep.stepPitch_add_N` | Sorted positions repeat every `N`, one octave higher, so intervals may wrap around the octave |
+| `TwoStep.pairs` | The `j`-step interval from any position is `(j + c ε) / N`, or a comma less, according to whether the note there plus `c` stays below `N` |
+| `TwoStep.pair_upper` | The larger size is `c` intervals less `⌊c D / N⌋` octaves |
+| `TwoStep.pairs_count` | The smaller size occurs from exactly `c` of the `N` positions, the larger from the other `N − c` |
+| `Kersting.kersting_pairs` | Kersting's "intervals in pairs" for 12 note scales: counts `12 − p(j)` and `p(j)`, with `p(j) = 7 j mod 12` (for major thirds, 8 Pythagorean ditones and 4 diminished 4ths) |
+
 ## Not yet formalized
 
-* The "intervals in pairs" property of `j`-step intervals (Kersting proves it for the
-  regular 12 note case; here only its instance for thirds in Stretched Helmholtz).
+* The psychoacoustic claims of the articles, such as the ease of converging on consonance
+  by ear, and the effect of the order of a tuning sequence on compounding error.
+* Whether particular pianos' inharmonicity coefficients lie in the Goldilocks zone, which
+  is an empirical question.
+* The running-time claims for the streamed logarithm table.
+
 
 ## Building
 
