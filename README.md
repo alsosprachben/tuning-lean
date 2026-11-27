@@ -159,6 +159,7 @@ Every other interval is a pure 5th or an octave.
 | `thirds_sum` | In any closed circle of 12 fifths the 12 thirds add up to 4 octaves (average 400 cents with pure octaves): a temperament only chooses which thirds are good |
 | `good_thirds_bound`, `at_most_eight`, `at_most_four` | With pure octaves and no fifth wider than pure, the thirds' improvements over the Pythagorean third add up to four Pythagorean commas, so at most 4 of the 12 thirds can be pure and at most 8 within half a syntonic comma of pure |
 | `hm_eight` | The hybrid mean reaches that limit: exactly 8 of its thirds are within half a syntonic comma of pure |
+| `helm_gaps`, `helm_thirds`, `helmX_eq`, `helm_four` | Stretched Helmholtz is the same circle with the schismatic bridge 8192/6561: one tempered fifth (B–F♯) carrying the comma less seven octave stretches; the thirds on D, A, E, B a schisma narrower than pure with pure octaves, widening by five octave stretches on a piano, and the four of them reaching the limit of pure thirds |
 | `stretch_gaps` | With stretched octaves, each octave's stretch comes twice off the bridge gap and five times off the other |
 
 ## Not yet formalized

@@ -31,6 +31,10 @@ Pitches are in octaves (base-2 logarithms). Positions run along the circle of fi
   fifth wider than pure, the thirds' improvements over the Pythagorean third always add up
   to four Pythagorean commas, so at most 4 thirds can be pure and at most 8 within half a
   syntonic comma of pure. The hybrid mean has exactly 8: two thirds of its thirds.
+* `helm_gaps`, `helm_thirds`, `helmX_eq`, `helm_four`: Stretched Helmholtz is the same
+  circle with the schismatic bridge 8192/6561: one tempered fifth, B–F♯, carrying the comma
+  less seven octave stretches, and four thirds a schisma narrower than pure with pure
+  octaves, widening by five stretches on a piano; the four reach the limit of pure thirds.
 * `stretch_gaps`: with stretched octaves (the hybrid mean on a piano), the stretch takes two
   octaves' worth off the bridge gap and five off the other.
 -/
@@ -342,6 +346,67 @@ theorem hm_eight :
     by_cases hlow : i ≤ 5
     · rw [hb i (by omega)]
     · rw [hg i (by omega)]; linarith [schisma_pos]
+  exact le_trans (by decide) (Finset.card_le_card hsub)
+
+/-! ## Stretched Helmholtz: the schismatic bridge -/
+
+/-- The schismatic third, five octaves less eight fifths (a Pythagorean diminished 4th,
+8192/6561 with pure octaves). As the bridge, it makes the F–C gap pure, so the circle is one
+chain of eleven pure fifths, F♯ to B, folded by octaves: Stretched Helmholtz. -/
+noncomputable def helmX (o : ℝ) : ℝ := 5 * o - 8 * P
+
+/-- **Stretched Helmholtz has one tempered fifth.** With the schismatic bridge, F–C is pure
+and B–F♯ carries the Pythagorean comma less seven octave stretches. -/
+theorem helm_gaps (o : ℝ) :
+    fifth o (helmX o) 11 = P ∧ P - fifth o (helmX o) 5 = pyth - 7 * (o - 1) := by
+  rw [fifth_gap1, fifth_gap2]; unfold helmX pyth; constructor <;> ring
+
+/-- **Helmholtz's schismatic thirds.** The four thirds on D, A, E, B are a schisma narrower
+than pure with pure octaves, and widen by five octave stretches on a piano; the other eight
+are Pythagorean. -/
+theorem helm_thirds (o : ℝ) :
+    (∀ i, (i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5) →
+      third (fifth o (helmX o)) o i = L - schisma + 5 * (o - 1)) ∧
+    (∀ i, (i = 0 ∨ i = 1 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11) →
+      third (fifth o (helmX o)) o i = 4 * P - 2 * o) := by
+  refine ⟨fun i hi => ?_, fun i hi => ?_⟩
+  · rw [third_bridge o _ hi]; unfold helmX schisma pyth synt; ring
+  · by_cases h : i ≤ 7
+    · exact third_pyth o _ (by omega)
+    · rw [third_gap2 o _ (by omega)]; unfold helmX; ring
+
+/-- The schismatic third is 8192/6561. -/
+theorem helmX_eq : helmX 1 = logb 2 (8192 / 6561) := by
+  rw [show (8192 / 6561 : ℝ) = 2 ^ 5 / (3 / 2) ^ 8 by norm_num,
+    Real.logb_div (x := 2 ^ 5) (y := (3 / 2) ^ 8) (by norm_num) (by norm_num),
+    Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+  unfold helmX P; push_cast; ring
+
+/-- **With pure octaves, Stretched Helmholtz reaches the limit of four pure thirds**: its four
+schismatic thirds are at most pure, the most any 12 note tuning with pure octaves and no
+wide fifth can have. -/
+theorem helm_four :
+    ((range 12).filter fun i => third (fifth 1 (helmX 1)) 1 i ≤ L).card = 4 := by
+  classical
+  have hnarrow : ∀ i < 12, fifth 1 (helmX 1) i ≤ P := by
+    intro i hi
+    obtain ⟨h11, h5⟩ := helm_gaps 1
+    by_cases hi5 : i = 5
+    · subst hi5
+      have : 0 < pyth := by have := synt_pos; have := schisma_pos; unfold schisma at *; linarith
+      linarith
+    by_cases hi11 : i = 11
+    · subst hi11; exact h11.le
+    rw [fifth_pure 1 _ hi hi5 hi11]
+  apply le_antisymm (at_most_four _ (by rw [fifth_sum]; ring) hnarrow)
+  obtain ⟨hs, -⟩ := helm_thirds 1
+  have hsub : ({2, 3, 4, 5} : Finset ℕ) ⊆
+      (range 12).filter fun i => third (fifth 1 (helmX 1)) 1 i ≤ L := by
+    intro i hi
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+    rw [Finset.mem_filter, Finset.mem_range]
+    refine ⟨by omega, ?_⟩
+    rw [hs i hi]; linarith [schisma_pos]
   exact le_trans (by decide) (Finset.card_le_card hsub)
 
 end HybridMean
