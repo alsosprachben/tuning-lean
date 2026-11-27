@@ -37,6 +37,8 @@ connecting interval of `b` keys.
   with that sum are realisable, and a pure 5/4 is reachable with no octave narrower than
   pure. With pure octaves, two pure thirds of an augmented triad force the third to 32/25
   (`augmented_triad`).
+* `fourths_octaves_narrow`: with pure 4/3 fourths (5 chains), the 5 octaves add up to 12
+  pure fourths, a comma short of 5 octaves, so some octave must be narrower than pure.
 
 Pitches are measured in octaves (base-2 logarithms of frequency).
 -/
@@ -573,6 +575,32 @@ theorem augmented_triad {L x : ℕ} {t : ℕ → ℝ} (ht : PureChains 12 L t 1)
     rw [show (3 : ℝ) * logb 2 (5 / 4) = logb 2 ((5 / 4) ^ 3) by rw [Real.logb_pow]; norm_num,
       ← Real.logb_mul (by norm_num) (by norm_num)]
     norm_num
+  linarith
+
+/-! ## Chains of fourths need narrow octaves -/
+
+/-- **Pure fourths need octaves narrower than pure.** A fourth is 5 keys, so fourths form 5
+chains connected by octaves. With pure 4/3 fourths, the 5 octaves add up to 12 pure fourths,
+which fall short of 5 pure octaves by the Pythagorean comma, so some octave is narrower
+than pure: the opposite of the stretch that inharmonicity supplies. -/
+theorem fourths_octaves_narrow {L : ℕ} {t : ℕ → ℝ} (hL : 17 ≤ L)
+    (ht : PureChains 5 L t (logb 2 (4 / 3))) :
+    ∑ r ∈ range 5, (t (r + 12) - t r) = 12 * logb 2 (4 / 3) ∧ 12 * logb 2 (4 / 3) < 5 ∧
+      ∃ r < 5, t (r + 12) - t r < 1 := by
+  have hsum := octave_sum (b := 12) ht (by norm_num) (by omega)
+  push_cast at hsum
+  have h5 : 12 * logb 2 (4 / 3) < 5 := by
+    have : 12 * logb 2 (4 / 3) = logb 2 ((4 / 3) ^ 12) := by rw [Real.logb_pow]; push_cast; ring
+    rw [this, show (5 : ℝ) = logb 2 (2 ^ 5) by
+      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; norm_num]
+    exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨hsum, h5, ?_⟩
+  by_contra hc
+  simp only [not_exists, not_and, not_lt] at hc
+  have := Finset.sum_le_sum (s := range 5) (f := fun _ => (1 : ℝ))
+    (g := fun r => t (r + 12) - t r) (fun i hi => hc i (Finset.mem_range.1 hi))
+  rw [hsum] at this
+  simp at this
   linarith
 
 end Chains

@@ -140,6 +140,7 @@ Pitches are in octaves (base-2 logarithms).
 | `exists_thirds` | Any seven third sizes adding up to four pure fifths are realised by a tuning with pure fifths |
 | `exists_pure_third` | A pure 5/4 third is possible with pure fifths and no octave narrower than pure, by putting most of the comma into the two octaves the third crosses |
 | `augmented_triad` | With pure octaves, if two thirds of an augmented triad are pure, the third is 32/25, wider than pure by the lesser diesis |
+| `fourths_octaves_narrow` | With pure 4/3 fourths (5 chains), the 5 octaves add up to 12 pure fourths, a comma short of 5 octaves, so some octave must be narrower than pure |
 
 ## Not yet formalized
 
