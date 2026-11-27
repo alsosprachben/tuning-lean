@@ -164,18 +164,21 @@ Every other interval is a pure 5th or an octave.
 
 ## Kersting's Theorem 2 (`Kersting.lean`)
 
-Götz Kersting, ["The Mathematical Structure of Pythagorean-like Tuning Systems"](https://doi.org/10.1007/s00283-025-10478-y), *The Mathematical Intelligencer* (2025), Theorem 2, derived as the `N = 12` case of `TwoStep`. The apotome `φ⁷/o⁴` is the above-1 record (7 fifths over 4 octaves) and the limma `o³/φ⁵` the reciprocal below-1 record (5 fifths over 3 octaves); his condition (S1), that both exceed 1, is exactly the two-step sign condition.
+Götz Kersting, ["The Mathematical Structure of Pythagorean-like Tuning Systems"](https://doi.org/10.1007/s00283-025-10478-y), *The Mathematical Intelligencer* (2025). Theorem 2 is derived as the `N = 12` case of `TwoStep`, and Theorem 3, for irregular temperaments, is proven directly. The apotome `φ⁷/o⁴` is the above-1 record (7 fifths over 4 octaves) and the limma `o³/φ⁵` the reciprocal below-1 record (5 fifths over 3 octaves); his condition (S1), that both exceed 1, is exactly the two-step sign condition.
 
 | Theorem | Statement |
 |---|---|
 | `kersting_twoStep` | (S1) gives `TwoStep (log_o φ) 12 7 7 4 5 3`, for any fifth `φ` and octave `o > 1` |
 | `kersting_two` | Kersting's Theorem 2: each note `φ^k / o^⌊7k/12⌋` lies in `[1, o)`; the notes are ordered by `7k mod 12`; each chromatic step goes from note `k` to note `k + 7 (mod 12)`, with nothing between, and is the apotome if `k + 7 < 12` and the limma otherwise; and the top note steps to the octave by a limma |
 | `kersting_pythagorean`, `kersting_equalPythagorean` | Pythagorean tuning and Equal Pythagorean (Cordier's temperament) satisfy (S1) |
+| `Irregular.kersting_three` | Kersting's Theorem 3, for eleven fifths that may all differ, in logarithmic sizes: under (S2), that the five apotomes and seven limmas are all positive, the `k`th stacked fifth comes down `⌊7k/12⌋` octaves to a note strictly inside the octave, the notes are ordered by `7k mod 12`, the step from scale note `i` is the semitone `ρ_{p(i)}`, and the twelve semitones add up to the octave |
+| `Irregular.step_eq`, `Irregular.sum_ρ` | His equations (18) and (15), which hold even without (S2) |
+| `Irregular.kersting_three_converse`, `Irregular.kersting_three_unique` | The converse: every chromatic scale `0 < r₁ < ⋯ < r₁₁ < O` arises from unique positive fifths satisfying (S2) |
 
 ## Not yet formalized
 
-* Kersting's Theorem 3 (irregular temperaments, with unequal fifths), and the "intervals
-  in pairs" property of `j`-step intervals.
+* The "intervals in pairs" property of `j`-step intervals (Kersting proves it for the
+  regular 12 note case; here only its instance for thirds in Stretched Helmholtz).
 
 ## Building
 
