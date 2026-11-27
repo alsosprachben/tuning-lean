@@ -14,6 +14,10 @@ connecting interval of `b` keys.
   key of any keyboard of at least `a + b - 1` keys. For fifths and octaves that is 18 keys
   (`keyboard_18`), and 17 are not enough (`not_connected_17`); an 88-key piano is spanned
   (`keyboard_88`).
+* `conn_mod`, `not_connected`, `connected_iff`: conversely, steps never change a key's
+  residue mod `gcd a b`, so chains that share a factor never connect: they span the
+  keyboard exactly when coprime. Major thirds (4 keys) and octaves (12) split the keyboard
+  into the four augmented triads (`thirds_mod`).
 * `octave_const`, `octave_sum`: with pure chain intervals (every `a`-step of size `φ`),
   each connecting `b`-step has one size per chain, wherever it is played on the keyboard,
   and the `a` sizes add up to exactly `b φ`.
@@ -23,6 +27,9 @@ connecting interval of `b` keys.
   `equal_octaves_eq_stretch`): with pure fifths, the 7 octave sizes are free except that
   together they span exactly 12 pure fifths, so the Pythagorean comma is spread across 7
   octaves in any proportion; when the 7 are equal, each is the Equal Pythagorean octave.
+* `connector_forced`, `pure_thirds_octave`: when `a` divides `b`, the connector is forced
+  to `b / a` chain intervals. With pure 5/4 thirds, every octave is three thirds, 125/64,
+  short of a pure octave by the lesser diesis 128/125.
 
 Pitches are measured in octaves (base-2 logarithms of frequency).
 -/
@@ -126,6 +133,47 @@ theorem not_connected_17 : ¬ Conn 7 12 17 0 1 := by
   intro h
   exact absurd (inv 0 1 h) (by decide)
 
+/-! ## Chains that share a factor never connect -/
+
+/-- **Steps never change the residue mod `gcd a b`.** Keys joined by `a`-steps and
+`b`-steps lie in the same residue class modulo `gcd a b`, on a keyboard of any size. -/
+theorem conn_mod {a b L x y : ℕ} (h : Conn a b L x y) :
+    x % Nat.gcd a b = y % Nat.gcd a b := by
+  induction h with
+  | rel x y hs =>
+    obtain ⟨rfl | rfl, -⟩ := hs
+    · exact ((Nat.modEq_zero_iff_dvd.2 (Nat.gcd_dvd_left a b)).add_left x).symm
+    · exact ((Nat.modEq_zero_iff_dvd.2 (Nat.gcd_dvd_right a b)).add_left x).symm
+  | refl x => rfl
+  | symm x y _ ih => exact ih.symm
+  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- **Chains that share a factor never connect**: if `gcd a b ≠ 1`, neighbouring keys are
+never joined, however long the keyboard. -/
+theorem not_connected {a b L : ℕ} (hg : Nat.gcd a b ≠ 1) : ¬ Conn a b L 0 1 := by
+  intro h
+  have := conn_mod h
+  rw [Nat.zero_mod, Nat.one_mod_eq_one.2 hg] at this
+  omega
+
+/-- **Spanning the keyboard exactly when coprime.** On a keyboard of at least `a + b - 1`
+(and at least 2) keys, `a`-chains connected by `b`-steps reach every key if and only if `a`
+and `b` are coprime. -/
+theorem connected_iff (a b L : ℕ) (ha : 0 < a) (hb : 0 < b) (hL : a + b ≤ L + 1)
+    (hL2 : 2 ≤ L) : (∀ x < L, Conn a b L 0 x) ↔ Nat.Coprime a b :=
+  ⟨fun h => by_contra fun hc => not_connected hc (h 1 (by omega)),
+    fun hc => connected a b L ha hb hc hL⟩
+
+/-- **Major thirds and octaves split the keyboard in four.** A major third is 4 keys and an
+octave 12; since 4 divides 12, keys connected by thirds and octaves agree mod 4, so the
+keyboard falls into four separate systems (the four augmented triads). -/
+theorem thirds_mod {L x y : ℕ} (h : Conn 4 12 L x y) : x % 4 = y % 4 := by
+  simpa using conn_mod h
+
+/-- On a piano, thirds and octaves never connect neighbouring keys. -/
+theorem thirds_not_connected_88 : ¬ Conn 4 12 88 0 1 :=
+  not_connected (by norm_num)
+
 /-! ## Tuning with pure chain intervals -/
 
 section Tuning
@@ -175,6 +223,15 @@ theorem octave_const (ht : PureChains a L t φ) {x : ℕ} (hx : x + b < L) :
     · exact Nat.div_eq_of_lt (Nat.mod_lt x ha)
   rw [h1, h2, h3, h4, e1, e2, e3, e4]
   push_cast
+  ring
+
+/-- **A connector that is a multiple of the chain interval is forced.** If `a` divides `b`,
+the `b`-step stays on its own chain, so with pure chain intervals it is exactly `b / a`
+chain intervals: there is no freedom left to absorb a comma. -/
+theorem connector_forced (ht : PureChains a L t φ) (ha : 0 < a) (hab : a ∣ b) {x : ℕ}
+    (hx : x + b < L) : t (x + b) - t x = (b / a : ℕ) * φ := by
+  obtain ⟨k, rfl⟩ := hab
+  rw [chain_formula ht k x hx, Nat.mul_div_cancel_left k ha]
   ring
 
 /-- Rotating the residues by one leaves a sum over them unchanged. -/
@@ -344,6 +401,21 @@ theorem equal_octaves_eq_stretch {o : ℝ} (ho : 7 * o = 12 * logb 2 (3 / 2)) :
       Real.rpow_natCast]
     norm_num
   exact (pow_left_inj₀ (by positivity) two_stretch_pos.le (by norm_num)).1 h7
+
+/-! ## Pure major thirds in twelve keys -/
+
+/-- **Pure major thirds cannot give pure octaves in twelve keys.** If every 4-key step is a
+pure major third 5/4, every 12-key octave is three pure thirds, 125/64, which falls short of
+a pure octave by the lesser diesis 128/125. -/
+theorem pure_thirds_octave {L x : ℕ} {t : ℕ → ℝ} (ht : PureChains 4 L t (logb 2 (5 / 4)))
+    (hx : x + 12 < L) :
+    t (x + 12) - t x + logb 2 (128 / 125) = 1 ∧ 0 < logb 2 (128 / 125) := by
+  refine ⟨?_, Real.logb_pos (by norm_num) (by norm_num)⟩
+  rw [connector_forced ht (by norm_num) (by norm_num) hx]
+  have h3 : ((12 / 4 : ℕ) : ℝ) * logb 2 (5 / 4) = logb 2 ((5 / 4) ^ 3) := by
+    rw [Real.logb_pow]
+  rw [h3, ← Real.logb_mul (by norm_num) (by norm_num)]
+  norm_num
 
 end Chains
 

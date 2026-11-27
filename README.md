@@ -125,10 +125,14 @@ Pitches are in octaves (base-2 logarithms).
 |---|---|
 | `connected` | For coprime `a`, `b`, the chains connected by `b`-steps reach every key of any keyboard of at least `a + b − 1` keys |
 | `keyboard_18`, `not_connected_17`, `keyboard_88` | Fifths and octaves span 18 keys but not 17, and so span an 88-key piano |
+| `conn_mod`, `not_connected`, `connected_iff` | Conversely, steps never change a key's residue mod `gcd a b`, so if `a` and `b` share a factor the chains never connect, however long the keyboard: they span the keyboard exactly when coprime |
+| `thirds_mod`, `thirds_not_connected_88` | Major thirds (4 keys) and octaves (12) split the keyboard into four separate systems, the four augmented triads |
 | `octave_const` | With pure chain intervals, every `b`-step from the same chain has the same size, wherever it is played |
 | `octave_sum`, `octaves_sum_fifth` | The `a` connector sizes add up to exactly `b` chain intervals: with pure fifths, the 7 octaves together span exactly 12 pure fifths |
 | `exists_tuning`, `exists_tuning_fifth` | Conversely (for coprime `a`, `b`), any connector sizes with that sum are realised by a tuning with pure chain intervals, unique given one note: the Pythagorean comma can be spread across the 7 octaves in any proportion |
 | `equal_octaves_eq_stretch` | If the 7 octaves are equal, each is the Equal Pythagorean octave `2 s*` |
+| `connector_forced` | If `a` divides `b`, the `b`-step stays on its own chain and is forced to be exactly `b / a` chain intervals, leaving no freedom to absorb a comma |
+| `pure_thirds_octave` | With pure 5/4 major thirds, every 12-key octave is 125/64, short of a pure octave by the lesser diesis 128/125 |
 
 ## Not yet formalized
 
