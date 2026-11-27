@@ -4,8 +4,9 @@ Lean 4 / Mathlib formalization of the mathematics in
 [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
 
 The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagorean.lean),
-[`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean), and
-[`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean). They use no `sorry` and only
+[`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean),
+[`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean), and
+[`TuningLean/Inharmonicity.lean`](TuningLean/Inharmonicity.lean). They use no `sorry` and only
 Lean's standard axioms.
 
 ## Proven
@@ -71,6 +72,24 @@ smallest upward comma and `v` the note with the smallest downward comma, with
 | `unimodular` | Two step sizes force the unimodular identity `u q = v p + 1` |
 | `TwoStep.toCommaSpace` | Every circle satisfying `TwoStep` is in comma space |
 | `twoGap_iff_commaSpace`, `three_gap` | **A circle has exactly two step sizes if and only if it is in comma space; otherwise it has three** |
+
+## Inharmonicity and the Goldilocks zone (`Inharmonicity.lean`)
+
+The string model from "Psycho-Acoustic Temperament Hierarchy": the `h`th partial of a
+tone with inharmonicity coefficient `c` is `h (1 + c (h² − 1) / 2)` times the fundamental.
+Octaves are tuned to the 2nd partial, which stretches them by `s(c) = 1 + 3c/2`, and
+fifths are tuned fundamental against fundamental.
+
+| Theorem | Statement |
+|---|---|
+| `octave_match`, `partial_coeff` | The coefficient `c(s) = 2 (s − 1) / 3` puts the 2nd partial exactly on the stretched octave `2 s` |
+| `closes_iff` | Twelve pure fifths close exactly on seven matched octaves if and only if `c = c*`, the Equal Pythagorean coefficient |
+| `interval_continuous`, `interval_strictMonoOn`, `interval_between`, `fifth_between` | As `c` goes from 0 to `c*`, every interval moves continuously and monotonically from equal temperament to Equal Pythagorean, and the fifth from `2^(7/12)` up to a pure 3/2 |
+| `zone_iff` | **The Goldilocks zone:** the octave-matched fifth is closer to pure than equal temperament's fifth if and only if `0 < c < c↑ = 2 (s*² − 1) / 3`, a zone centred on `c*` and extending to about twice `c*` |
+| `cStar_bounds`, `cUp_bounds` | `0.0012913 < c* < 0.001292` and `0.002585 < c↑ < 0.0025866` |
+
+Whether a particular piano's coefficients lie in the zone is an empirical question,
+outside the scope of these proofs.
 
 ## Not yet formalized
 
