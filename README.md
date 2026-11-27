@@ -5,8 +5,10 @@ Lean 4 / Mathlib formalization of the mathematics in
 
 The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagorean.lean),
 [`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean),
-[`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean), and
-[`TuningLean/Inharmonicity.lean`](TuningLean/Inharmonicity.lean). They use no `sorry` and only
+[`TuningLean/ThreeGap.lean`](TuningLean/ThreeGap.lean),
+[`TuningLean/Inharmonicity.lean`](TuningLean/Inharmonicity.lean),
+[`TuningLean/Records.lean`](TuningLean/Records.lean), and
+[`TuningLean/ContinuedFraction.lean`](TuningLean/ContinuedFraction.lean). They use no `sorry` and only
 Lean's standard axioms.
 
 ## Proven
@@ -91,10 +93,29 @@ fifths are tuned fundamental against fundamental.
 Whether a particular piano's coefficients lie in the zone is an empirical question,
 outside the scope of these proofs.
 
+## What comma space is (`Records.lean`, `ContinuedFraction.lean`)
+
+For an irrational interval with `0 < α < 1` and a circle of `N ≥ 2` notes spanning `D`
+octaves, the following are equivalent:
+
+| Theorem | The circle is in comma space if and only if… |
+|---|---|
+| `commaSpace_iff_isRecord` | …its comma is a **record**: closer to 1/1, on its side, than the comma of every smaller circle. Searching for record returns from above (as `orbit.py` does) finds the above-1 half of comma space, and from below the below-1 half. |
+| `commaSpace_iff_isFarey` | …its records `d/m < α < d'/m'` form a **Farey bracket** (`m d' − d m' = 1`, Mathlib's `Real.Hurwitz.IsFarey`), with the circle the mediant `N = m + m'`, `D = d + d'` |
+| `commaSpace_iff_semiconvergent` | …`D / N` is a **convergent or semiconvergent** of the continued fraction of `α`: `D / N = (Pₖ + i Pₖ₊₁) / (Qₖ + i Qₖ₊₁)` with `1 ≤ i ≤ aₖ₊₁` (`i = aₖ₊₁` gives the convergent `Pₖ₊₂ / Qₖ₊₂`) |
+
+`CommaSpace.cfState` gives the finer statement that every state of comma space is the
+bracket of a convergent and a semiconvergent of the preceding run. The continued
+fraction is computed by the Gauss map (`ζₖ₊₁ = 1 / fract ζₖ`, `aₖ = ⌊ζₖ⌋`), and
+`CF.of_s_get`, `CF.of_nums_dens`, `CF.convergent_eq` prove that its partial quotients,
+continuants, and convergents are Mathlib's (`GenContFract.of α`, `α.convergent k`).
+`commaSpace_fifth_iff_isRecord` and `commaSpace_fifth_iff_semiconvergent` state these for
+the fifth.
+
 ## Not yet formalized
 
-* That comma space is exactly the convergents and semiconvergents of the continued
-  fraction of `α`.
+* Kersting's Theorem 3 (irregular temperaments, with unequal fifths), and the "intervals
+  in pairs" property of `j`-step intervals.
 
 ## Building
 
