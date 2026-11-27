@@ -142,6 +142,23 @@ Pitches are in octaves (base-2 logarithms).
 | `augmented_triad` | With pure octaves, if two thirds of an augmented triad are pure, the third is 32/25, wider than pure by the lesser diesis |
 | `fourths_octaves_narrow` | With pure 4/3 fourths (5 chains), the 5 octaves add up to 12 pure fourths, a comma short of 5 octaves, so some octave must be narrower than pure |
 
+## The hybrid mean temperament (`HybridMean.lean`)
+
+Two chains of pure 5ths, C G D A E B and F♯ C♯ G♯ D♯ A♯ F, joined by one bridge third D–F♯
+tuned to the geometric mean of the pure third 5/4 and the Pythagorean third 81/64
+(`HybridMeanNotes` in `path.py`; `hybridmean` and `hybridmeanpiano` in the synthesizer).
+Every other interval is a pure 5th or an octave.
+
+| Theorem | Statement |
+|---|---|
+| `mean_minimax`, `mean3_between` | The geometric mean of two references is the one ratio whose larger error from them is least; the mean third is half a syntonic comma (81/80) from each |
+| `fifth_pure`, `fifth_gap1`, `fifth_gap2`, `fifth_sum` | Every fifth is pure except the two gaps, B–F♯ and F–C, and the twelve close on seven octaves |
+| `gaps_sum`, `gaps_sum_pure` | The two gaps carry the Pythagorean comma less seven octave stretches, whatever the bridge |
+| `mean_gaps`, `even_split` | With the mean bridge and pure octaves the gaps are half a syntonic comma and half a syntonic comma plus a schisma (32805/32768): an even split to within one schisma; an exact split needs a bridge half a schisma narrower |
+| `third_pyth`, `third_bridge`, `third_gap2`, `hm_thirds` | The four thirds inside a chain are Pythagorean; the four crossing the bridge gap all equal the bridge third exactly; the four crossing the other gap are a schisma narrower |
+| `thirds_sum` | In any closed circle of 12 fifths the 12 thirds add up to 4 octaves (average 400 cents with pure octaves): a temperament only chooses which thirds are good |
+| `stretch_gaps` | With stretched octaves, each octave's stretch comes twice off the bridge gap and five times off the other |
+
 ## Not yet formalized
 
 * Kersting's Theorem 3 (irregular temperaments, with unequal fifths), and the "intervals
