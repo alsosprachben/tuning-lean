@@ -10,3 +10,4 @@ import TuningLean.Kersting
 import TuningLean.Pairs
 import TuningLean.Semitones
 import TuningLean.Baroque
+import TuningLean.HomeKey

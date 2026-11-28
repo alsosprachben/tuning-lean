@@ -31,8 +31,8 @@ multiply by 1200 to convert.
 
 All three PATH temperaments are one structure (`TuningLean/HybridMean.lean`):
 
-- 12 **positions** along the circle of fifths, `k = 0 … 11`, starting from the
-  **center key** (see §3.1).
+- 12 **positions** along the circle of fifths, `k = 0 … 11`. Position 0 is the chain's
+  starting note; the key's tonic sits at position 3 (see §3.1).
 - **Chain one** occupies positions 0–5 and **chain two** positions 6–11. Each chain is pure
   fifths.
 - A **bridge** third `X` ties position 2 to position 6. This sets where chain two sits.
@@ -67,21 +67,40 @@ Proved facts the implementation can rely on and should unit-test against:
 
 ## 3. User controls
 
-### 3.1 Center key (rotation)
+### 3.1 Key (rotation)
 
-Picks the note at position 0. Rotation moves the good thirds onto the keys the music
-centers on; it never changes the set of interval sizes.
+The key picks the rotation. Rotation moves the good thirds onto the keys the music centers
+on; it never changes the set of interval sizes.
 
-| Preset | Position 0 | Chain one | Chain two | Bridge |
-|---|---|---|---|---|
-| Romantic Meantone | C | C G D A E B | F♯ C♯ G♯ D♯ A♯ F | D–F♯ |
-| Stretched Helmholtz | C | C G D A E B | F♯ C♯ G♯ D♯ A♯ F | D–F♯ |
-| Baroque Clavitone | B♭ | B♭ F C G D A | E B F♯ C♯ G♯ D♯ | C–E |
+**Rule: put the key's tonic at position 3.** The chain then starts three fifths flat of the
+key (`start = key − 3 fifths`), and the bridge ties the key's IV to its vi. For G: the
+chain starts on B♭ and the bridge is C–E. This is proved (`home_key` in
+`TuningLean/HomeKey.lean`), for any octave size and any bridge:
 
-UI suggestion: let the user pick the key the modulations center on, and map it to
-position 2 (the bridge's lower note), so the good thirds fall on that key and its
-neighbours on the sharp side. Confirm this mapping with the product owner; it is a design
-choice, not a proved result.
+- The chords I, IV, V, iii and vi all have **pure fifths**.
+- All six major and minor chords of the key (I, IV, V, ii, iii, vi) have the major third
+  **exactly `X`**. (A minor chord's major third is the one between its third and its
+  fifth: G–B inside E minor.)
+- Only **ii** is hurt: its fifth is the gap fifth 5, narrow by `(4P − 2o) − X`. The major
+  chord on II shares that fifth.
+
+Tonic at position 2 or 4 is worse: at 2 the IV chord has a Pythagorean third, and at 4 the
+V chord's fifth is the gap.
+
+**Every design serves exactly two keys, a tritone apart** (`far_key`, `served_keys`). The
+tonic at position 9 is a second home key with the same shape: pure fifths on I, IV, V, iii,
+vi, its own ii on the other gap (fifth 11), and all six major thirds equal to the *mirror*
+of the bridge, `3o − 4P − X` (§3.2). Positions 3 and 9 are the only tonics whose I, IV, V
+all have pure fifths and thirds narrower than Pythagorean.
+
+| Preset | Position 0 | Chain one | Chain two | Bridge | Near key (pos 3) | Far key (pos 9) |
+|---|---|---|---|---|---|---|
+| Romantic Meantone | C | C G D A E B | F♯ C♯ G♯ D♯ A♯ F | D–F♯ | A (thirds 397.07) | E♭ (thirds 395.11) |
+| Stretched Helmholtz | C | C G D A E B | F♯ C♯ G♯ D♯ A♯ F | D–F♯ | A (thirds 384.36) | E♭ (thirds 407.82) |
+| Baroque Clavitone | B♭ | B♭ F C G D A | E B F♯ C♯ G♯ D♯ | C–E | G (thirds 386.31, just) | C♯ (thirds 405.87) |
+
+The existing `@key` suffix names the chain's starting note (position 0). Keep that grammar
+for exact tables, and convert from the key picker with `start = key − 3 fifths`.
 
 ### 3.2 Bridge type
 
@@ -92,20 +111,47 @@ A continuous value `X` (the bridge third, in cents) with named presets:
 | Schismatic (Stretched Helmholtz) | `helmX` = 384.36 | pyth − 7·stretch | 0 | `helm_gaps` |
 | Pure (Baroque) | `L` = 386.31 | synt = 21.51 | schisma = 1.95 | `bq_gaps` |
 | Mean (Romantic Meantone) | `mean3` = 397.07 | synt/2 = 10.75 | synt/2 + schisma = 12.71 | `mean_gaps` |
-| Pythagorean | 407.82 | 0 | pyth = 23.46 (a wolf) | follows from `fifth_gap1/2` |
+| Pythagorean | 407.82 | 0 | pyth = 23.46 (a wolf) | `fifth_gap1`, `fifth_gap2` |
 
 (Gap values with pure octaves. "stretch" = `o − 1200`.)
 
-**Valid range.** No fifth may be wider than pure (the limit theorems assume it). From
-`fifth_gap1` and `fifth_gap2` that holds exactly when
+**Valid range.** No fifth may be wider than pure (the limit theorems assume it). That holds
+exactly when (`narrow_iff`)
 
 ```
 5o − 8P  ≤  X  ≤  4P − 2o
 ```
 
-so the slider should run from the schismatic third to the Pythagorean third (384.36 to
-407.82 cents with pure octaves), with the named presets as detents. The four presets are
-exactly the two endpoints, pure, and the midpoint (geometric mean) of pure and Pythagorean.
+so the slider runs from the schismatic third to the Pythagorean third (384.36 to 407.82
+cents with pure octaves), with the named presets as detents.
+
+**The slider is a mirror** (`mirror`, `rotate_six`, `rotate_six_third`, `mirror_valid`).
+Define `mirror(X) = 3o − 4P − X` (792.18 − X with pure octaves). The circle with bridge `X`,
+rotated by six fifths (a tritone), is exactly the circle with bridge `mirror(X)`: the two
+gaps swap and the near and far groups of thirds swap. Consequences:
+
+- The mirror's fixed point is the **midpoint** `(3o − 4P)/2` = **396.09** with pure
+  octaves. There the two gaps are equal (pyth/2 each) and the two keys are equally good
+  (`mirror_eq_self`, `midpoint_eq`, `HybridMean.even_split`).
+- **Below the midpoint the near key (position 3) has the better thirds; above it the far
+  key (position 9) does** (`near_closer_iff`, pure octaves). The near thirds exceed the far
+  thirds by `2X − (3o − 4P)` (`near_sub_far`).
+- KEY plus an `X` from 384.36 to 396.09 covers every two-chain design exactly once. An `X`
+  above the midpoint is the same tuning as `mirror(X)` on the key a tritone away. The
+  Pythagorean preset is the mirror of the schismatic one.
+- The presets are ordered schismatic < pure < midpoint < mean < Pythagorean
+  (`bridge_order`). So Stretched Helmholtz and Baroque favour the near key. Romantic
+  Meantone favours the far key (E♭ over A), by one schisma (1.95 cents).
+
+So the picker must take `X` into account when it reports the "best key": position 3 for
+`X` below 396.09, position 9 above it.
+
+**What `X` trades.** Each cent added to `X` takes a cent off the far key's thirds. `X` =
+pure makes the near key's I, IV, V fully just (4:5:6) and leaves the far key's thirds a
+schisma short of Pythagorean. Moving `X` toward the midpoint gives up purity in the near
+key to improve the far key by the same amount. It also moves the comma: the near key's ii
+fifth is narrow by `(4P − 2o) − X` and the far key's ii fifth by `X − (5o − 8P)`. With `X`
+pure those are 21.51 (a syntonic comma, in the **near** key's ii) and 1.95 cents.
 
 Why the mean is special (`mean_minimax`, `mean3_between`): of all values, the geometric
 mean of two reference thirds minimizes the larger error from them, and sits exactly
@@ -200,6 +246,12 @@ and (in the extension) gap placement. Check feasibility before searching: asking
 than `floor(4·pyth / (synt − t))` good thirds is impossible, and the refusal can say why
 (e.g. "at most 4 thirds can be pure with pure octaves").
 
+**Two keys must be a tritone apart.** In the two-chain model the two served keys are always
+six fifths apart (`served_keys`): G with C♯/D♭, A with E♭. For such a pair, `X` sets the
+balance, and the midpoint 396.09 serves both equally. A request like "G and E♭" (four
+fifths apart) cannot be met by any `X`. Refuse with that reason, and offer the nearest
+tritone pair or, when it exists, a design with more gaps (§3.5, unproved).
+
 ## 6. The time axis
 
 A sequence is a list of steps. Each step covers a span of the piece (bars or beats) and
@@ -226,6 +278,12 @@ Use these as unit tests. Tolerance 1e-6 cents.
 - Stretched Helmholtz (`X = helmX`, pure octaves): fifth 11 = 701.955001; fifth 5 =
   678.494990; thirds 2–5 = 384.359993.
 - Any input: the 12 thirds sum to 4800 cents; the 12 fifths sum to 8400 cents.
+- Mirror: for any valid `X`, fifth `(k + 6) mod 12` with bridge `X` equals fifth `k` with
+  bridge `792.179997 − X`, and likewise for thirds.
+- Midpoint `X = 396.089998`: both gap fifths = 690.224996 (pyth/2 narrow); thirds 2–5 and
+  8–11 all = 396.089998.
+- Key rule: for key G, start = B♭ and the bridge is C–E; for key A, start = C and the
+  bridge is D–F♯.
 
 ## 8. Claims the app must not make
 
@@ -240,6 +298,7 @@ Use these as unit tests. Tolerance 1e-6 cents.
 |---|---|---|
 | Circle model, bridges, gaps | `TuningLean/HybridMean.lean` | `pos`, `fifth_*`, `gaps_sum`, `mean_gaps`, `third_*`, `stretch_gaps` |
 | Thirds budget and limits | `TuningLean/HybridMean.lean` | `thirds_sum`, `good_thirds_bound`, `at_most_eight`, `at_most_four`, `hm_eight` |
+| Key rule, mirror, served keys | `TuningLean/HomeKey.lean` | `home_key`, `far_key`, `served_keys`, `narrow_iff`, `rotate_six`, `rotate_six_third`, `near_closer_iff`, `bridge_order` |
 | Stretched Helmholtz | `TuningLean/HybridMean.lean` | `helmX`, `helm_gaps`, `helm_thirds`, `helm_four` |
 | Baroque Clavitone | `TuningLean/Baroque.lean` | `bq_gaps`, `bq_thirds`, `bq_four`, `bq_semitones`, `bq_kersting` |
 | Romantic Meantone semitones | `TuningLean/Semitones.lean` | `rm_semitones`, `rm_S2`, `rm_kersting` |

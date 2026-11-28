@@ -208,6 +208,20 @@ Baroque Clavitone is the hybrid circle with a pure 5/4 bridge (C–E): chain one
 | `bq_thirds`, `bq_four` | The 3rds on C, G, D, A are pure, those on F♯, C♯, G♯, D♯ a schisma short of Pythagorean, and the rest Pythagorean: the limit of four pure 3rds |
 | `bq_semitones`, `bq_kersting` | By Kersting's Theorem 3, the semitones are five just chromatic semitones 135/128 (on B♭, F, C, G, D), five just diatonic semitones 16/15 (on E, B, F♯, C♯, G♯), and two Pythagorean limmas 256/243 (on A and D♯), in chromatic order |
 
+## The home key of a hybrid circle (`HomeKey.lean`)
+
+Which key a hybrid circle serves, and what the bridge size chooses. A major chord on root `r` is the fifth `r` and the major third `r`; a minor chord on root `r` is the fifth `r` and the major third `r − 3`.
+
+| Theorem | Statement |
+|---|---|
+| `home_key` | With the tonic at position 3 (the chain starting three fifths flat of the key, the bridge tying IV to vi), the fifths of I, IV, V, iii, vi are pure and all six chords have the major third `X`; only the fifth of ii is tempered: it is the bridge gap |
+| `narrow_iff` | No fifth is wider than pure exactly when the bridge lies between the schismatic third `5o − 8P` and the Pythagorean third `4P − 2o` |
+| `rotate_six`, `rotate_six_third`, `mirror_valid` | Rotating the circle by six fifths (a tritone) is the same as replacing the bridge `X` by its mirror `3o − 4P − X`, which swaps the gaps and keeps the bridge valid |
+| `far_key` | The tonic at position 9 is a second home key, with the major third `mirror o X` and its own ii on the other gap |
+| `served_keys` | For a bridge strictly inside the valid range, positions 3 and 9 are the only tonics whose I, IV, V chords all have pure fifths and thirds narrower than Pythagorean: the two keys served are a tritone apart |
+| `near_sub_far`, `near_closer_iff`, `midpoint_eq` | The near thirds exceed the far thirds by `2X − (3o − 4P)`; with pure octaves the near key's thirds are closer to pure exactly when the bridge is below the midpoint `(3 − 4P)/2`, which is the even split of `even_split` |
+| `bridge_order` | Schismatic < pure < midpoint < mean < Pythagorean: Stretched Helmholtz and Baroque Clavitone favour the near key (A, G), Romantic Meantone the far key (E♭ over A), by a schisma |
+
 ## Not yet formalized
 
 * The psychoacoustic claims of the articles, such as the ease of converging on consonance
