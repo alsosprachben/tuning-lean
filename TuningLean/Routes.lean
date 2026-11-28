@@ -77,6 +77,10 @@ Pythagorean comma.
   stretch, Romantic Meantone's two gaps are equal at a third of a schisma per octave,
   Baroque Clavitone's schisma 5th is pure at a quarter, and Stretched Helmholtz's four 3rds
   are pure at a fifth.
+* `FifthRoute.zone_iff`, `FourthRoute.zone_iff`, `OctavesRoute.zone_iff`: each of those
+  intervals is closer than on pure octaves exactly from no stretch to twice that stretch:
+  two thirds, a half, and two fifths of a schisma per octave. `FifthRoute.zone`,
+  `FourthRoute.zone`, `OctavesRoute.zone` are the zones note by note.
 * `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff`,
   `OctavesRoute.synt_iff`: the Stretched Helmholtz zone. For stretches between 0 and two
   fifths of a schisma the four 3rds are within a schisma of pure and the tempered 5th is a
@@ -471,6 +475,31 @@ theorem FifthRoute.balanced_iff {σ : ℝ} {p : ℤ → ℝ} (h : FifthRoute mea
   unfold schisma pyth synt
   constructor <;> intro h <;> linarith
 
+/-- **The Romantic Meantone zone.** On a uniform stretch, with the mean bridge, the two gap
+5ths differ by less than a schisma, their difference on pure octaves, exactly when each
+octave stretches by more than 0 and less than two thirds of a schisma. -/
+theorem FifthRoute.zone_iff {σ : ℝ} {p : ℤ → ℝ} (h : FifthRoute mean3 p)
+    (hu : ∀ n, stretch p n = σ) :
+    |(p 66 - p 59) - (p 72 - p 65)| < schisma ↔ 0 < σ ∧ σ < 2 * schisma / 3 := by
+  obtain ⟨e1, e2⟩ := h.uniform hu
+  have hd : (p 66 - p 59) - (p 72 - p 65) = schisma - 3 * σ := by
+    rw [e1, e2, mean3_eq]
+    unfold schisma pyth synt
+    ring
+  rw [hd, abs_lt]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- **The Romantic Meantone zone, note by note.** The two gaps take different octaves, so
+the range of stretch must be narrow as well as low: if the octaves above C3 to B4 stretch
+by between `a` and `b`, with `2 b ≤ 5 a` and `5 b ≤ 2 a + 2 schisma`, the two gap 5ths
+differ by at most a schisma. -/
+theorem FifthRoute.zone {a b : ℝ} {p : ℤ → ℝ} (h : FifthRoute mean3 p)
+    (hb : InRange p a b 48 71) (h1 : 2 * b ≤ 5 * a) (h2 : 5 * b ≤ 2 * a + 2 * schisma) :
+    |(p 66 - p 59) - (p 72 - p 65)| ≤ schisma := by
+  obtain ⟨⟨n1, n2⟩, ⟨f1, f2⟩⟩ := h.commas hb
+  rw [abs_le]
+  constructor <;> linarith
+
 /-- **The fourth route, as tuned around C4** (Baroque Clavitone on a piano). Chain one B♭2 F3
 C4 G4 D5 A5; the bridge C4–E4; an octave down to E3; a rational 4th down to B2; then B2 F♯3
 C♯4 G♯4 D♯5. -/
@@ -574,6 +603,30 @@ theorem FourthRoute.pure_iff {σ : ℝ} {p : ℤ → ℝ} (h : FourthRoute L p)
   rw [e]
   unfold schisma pyth synt
   constructor <;> intro h <;> linarith
+
+/-- **The Baroque Clavitone zone.** On a uniform stretch, with the pure bridge, D♯–A♯ is
+closer to a rational 5th than on pure octaves, where it is a schisma narrow, exactly when
+each octave stretches by more than 0 and less than half a schisma. -/
+theorem FourthRoute.zone_iff {σ : ℝ} {p : ℤ → ℝ} (h : FourthRoute L p)
+    (hu : ∀ n, stretch p n = σ) :
+    |p 70 - p 63 - P| < schisma ↔ 0 < σ ∧ σ < schisma / 2 := by
+  obtain ⟨-, -, e, -⟩ := h.uniform hu
+  have hd : p 70 - p 63 - P = 4 * σ - schisma := by
+    rw [e]
+    unfold schisma pyth synt
+    ring
+  rw [hd, abs_lt]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- **The Baroque Clavitone zone, note by note.** If the octaves above B♭2 to A4 stretch by
+between 0 and half a schisma, D♯4–A♯4 is within a schisma of a rational 5th, E3–B3 is at
+most half a schisma wide, and A3–E4 is a syntonic comma narrow less at most a schisma. -/
+theorem FourthRoute.zone {p : ℤ → ℝ} (h : FourthRoute L p)
+    (hb : InRange p 0 (schisma / 2) 46 69) :
+    |p 70 - p 63 - P| ≤ schisma ∧ (P ≤ p 59 - p 52 ∧ p 59 - p 52 ≤ P + schisma / 2) ∧
+    (P - synt ≤ p 64 - p 57 ∧ p 64 - p 57 ≤ P - synt + schisma) := by
+  obtain ⟨⟨w1, w2⟩, ⟨n1, n2⟩, ⟨f1, f2⟩⟩ := h.commas hb
+  refine ⟨abs_le.2 ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> linarith
 
 /-- **The octaves route, as tuned from C♯3** (Stretched Helmholtz on a piano). Chain two F♯2
 C♯3 G♯3 D♯4 A♯4 F5 C6; three octaves down to C3; chain one C3 G3 D4 A4 E5 B5. -/

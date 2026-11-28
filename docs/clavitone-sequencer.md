@@ -340,6 +340,20 @@ the shares to explain them.
   `FifthRoute.balanced_iff`. With a range of stretch `a` to `b` in place of `s`, each size
   lies between its values at `a` and `b` (`FifthRoute.commas`, `FourthRoute.commas`,
   `OctavesRoute.commas`), on the keys of the previous bullet.
+- **Each preset's zone.** Each landmark interval is closer than on pure octaves exactly
+  from no stretch to twice its landmark stretch (uniform stretch):
+
+  | Preset | Interval | Exact at | Zone, cents per octave |
+  |---|---|---|---|
+  | Stretched Helmholtz | thirds on D, A, E, B vs pure | 0.390744 | 0 to 0.781488 |
+  | Baroque Clavitone | fifth D♯–A♯ vs 3/2 | 0.488430 | 0 to 0.976860 |
+  | Romantic Meantone | B–F♯ vs F–C | 0.651240 | 0 to 1.302481 |
+
+  Proved as `OctavesRoute.zone_iff`, `FourthRoute.zone_iff`, `FifthRoute.zone_iff`. Note
+  by note: `OctavesRoute.zone` and `FourthRoute.zone` need only stretches between 0 and
+  the zone's upper edge on their keys. `FifthRoute.zone` needs more, because the two gaps
+  take different octaves: stretches between `a` and `b` with `2b ≤ 5a` and
+  `5b ≤ 2a + 2·schisma`.
 - **The Stretched Helmholtz zone.** Its four schismatic thirds are closer to pure than on
   pure octaves exactly when `0 < s < 2·schisma/5 = 0.7815` cents per octave
   (`OctavesRoute.zone_iff`), a zone centred on the stretch that makes them pure. In
@@ -521,6 +535,7 @@ Offsets in cents: fifths from 3/2, thirds from 5/4.
 | Properties of the stretch | `TuningLean/Routes.lean` | `uniform_interval`, `monotone_interval`, `*.uniform`, `InRange`, `*.bounded`, `FifthRoute.eased`, `interval_up_octaves`, `interval_register_bound` |
 | A range of inharmonicity | `TuningLean/Routes.lean` | `octStretch`, `octStretch_cStar`, `stretch_of_partial`, `inRange_of_inharmonicity`, `OctavesRoute.span` |
 | Presets in small commas | `TuningLean/Routes.lean` | `FifthRoute.commas`, `FifthRoute.balanced_iff`, `FourthRoute.commas`, `FourthRoute.pure_iff`, `OctavesRoute.commas`, `OctavesRoute.pure_iff`, `OctavesRoute.synt_iff` |
+| Preset zones | `TuningLean/Routes.lean` | `FifthRoute.zone_iff`, `FifthRoute.zone`, `FourthRoute.zone_iff`, `FourthRoute.zone`, `OctavesRoute.zone_iff`, `OctavesRoute.zone` |
 | Stretched Helmholtz zone | `TuningLean/Routes.lean` | `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff`, `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` |
 | Stretched Helmholtz | `TuningLean/HybridMean.lean` | `helmX`, `helm_gaps`, `helm_thirds`, `helm_four` |
 | Baroque Clavitone | `TuningLean/Baroque.lean` | `bq_gaps`, `bq_thirds`, `bq_four`, `bq_semitones`, `bq_kersting` |
