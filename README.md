@@ -221,6 +221,9 @@ Which key a hybrid circle serves, and what the bridge size chooses. A major chor
 | `served_keys` | For a bridge strictly inside the valid range, positions 3 and 9 are the only tonics whose I, IV, V chords all have pure fifths and thirds narrower than Pythagorean: the two keys served are a tritone apart |
 | `near_sub_far`, `near_closer_iff`, `midpoint_eq` | The near thirds exceed the far thirds by `2X − (3o − 4P)`; with pure octaves the near key's thirds are closer to pure exactly when the bridge is below the midpoint `(3 − 4P)/2`, which is the even split of `even_split` |
 | `bridge_order` | Schismatic < pure < midpoint < mean < Pythagorean: Stretched Helmholtz and Baroque Clavitone favour the near key (A, G), Romantic Meantone the far key (E♭ over A), by a schisma |
+| `good_count`, `eight_good_iff`, `four_good_of` | With pure octaves, the thirds within half a syntonic comma of pure number 4 for each of `X ≤ mean3` and `mean3 − schisma ≤ X`: eight exactly when the bridge is within a schisma below the mean third (a window centred on the midpoint), and four otherwise |
+| `third_gt` | For a valid bridge no third is half a syntonic comma narrower than pure, so the one-sided count is two-sided |
+| `step_fifth`, `step_fifth_shortfall` | Moving the key up a fifth retunes exactly two notes: the old starting note rises by the far gap's shortfall and the note at position 6 by the near gap's; in general each note moves by the shortfall of the fifth just below it |
 
 ## Not yet formalized
 

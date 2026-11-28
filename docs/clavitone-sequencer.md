@@ -146,6 +146,25 @@ gaps swap and the near and far groups of thirds swap. Consequences:
 So the picker must take `X` into account when it reports the "best key": position 3 for
 `X` below 396.09, position 9 above it.
 
+**One key or two: the eight-good-thirds window** (`good_count`, `eight_good_iff`,
+`four_good_of`; pure octaves, tolerance synt/2). The count of good thirds depends on `X` in
+steps:
+
+```
+good thirds = (4 if X ≤ mean3 else 0) + (4 if X ≥ mean3 − schisma else 0)
+```
+
+- **Eight** exactly when `395.113138 ≤ X ≤ 397.066859`: a window one schisma (1.95 cents)
+  wide, centred on the midpoint 396.09 (`window_centre`). Its top edge is the mean third
+  (Romantic Meantone) and its bottom edge is the mean third's mirror (`mirror_mean3`).
+- **Four** everywhere else: the near key's four below the window, the far key's four above.
+- The four Pythagorean thirds are never good.
+
+So the balance control really offers two regimes: one key with very good thirds (`X` from
+schismatic up to the window), or two keys with good thirds (`X` in the window). For a valid
+bridge no third is as much as synt/2 narrower than pure (`third_gt`), so "good" here does
+mean within half a syntonic comma of pure on either side.
+
 **What `X` trades.** Each cent added to `X` takes a cent off the far key's thirds. `X` =
 pure makes the near key's I, IV, V fully just (4:5:6) and leaves the far key's thirds a
 schisma short of Pythagorean. Moving `X` toward the midpoint gives up purity in the near
@@ -263,8 +282,28 @@ between steps:
 - **sounding-safe**: retune only notes that are not sounding, so held chords do not bend
 
 Interpolating `X` between two valid values stays valid (the valid range is an interval).
-Changing the center key moves notes by whole positions, so glide by pitch, not by
-position.
+Changing the key moves notes by whole positions, so glide by pitch, not by position.
+
+**How many notes a key change retunes** (same `X` and octave before and after):
+
+- **Up one fifth: exactly two notes** (`step_fifth`, any `X` and octave size). Measured
+  from any of the other ten notes, the old starting note (old position 0) rises by the far
+  gap's shortfall, `P − fifth 11`, and the note at old position 6 rises by the near gap's
+  shortfall, `P − fifth 5`. The other ten notes keep their pitch, including the old and new
+  tonics. In general each note moves by the shortfall of the fifth just below it
+  (`step_fifth_shortfall`). Example, `X` pure, key G → D: B♭ rises 1.953721 cents and E
+  rises 21.506290 cents.
+- **Down one fifth:** the reverse. The notes at old positions 11 and 5 fall by the far and
+  near gap shortfalls.
+- **`j` fifths (`j` ≤ 5):** `2j` notes, by repeating the step. Old positions `0 … j−1`
+  rise by the far shortfall and `6 … 5+j` by the near shortfall.
+- **A tritone (six fifths):** no retuning is needed if `X` is replaced by `mirror(X)`; it
+  is the same tuning (§3.2). Keeping `X` instead moves chain one against chain two by the
+  difference of the two gaps.
+
+Anchor the reference pitch on a note that does not move (the new tonic always qualifies
+for a step of one fifth). This makes **sounding-safe** transitions cheap: a step of a
+fifth only has to wait for two notes to be silent.
 
 ## 7. Test vectors (pure octaves)
 
@@ -284,6 +323,10 @@ Use these as unit tests. Tolerance 1e-6 cents.
   8–11 all = 396.089998.
 - Key rule: for key G, start = B♭ and the bridge is C–E; for key A, start = C and the
   bridge is D–F♯.
+- Good thirds at tolerance synt/2: `X` = 395.0 → 4; 395.2 → 8; 396.09 → 8; 397.0 → 8;
+  397.2 → 4. Window edges 395.113138 and 397.066859.
+- Key step G → D with `X` pure (start B♭ → F, pitches measured from G): B♭ +1.953721, E
+  +21.506290, the other ten notes unchanged.
 
 ## 8. Claims the app must not make
 
@@ -299,6 +342,8 @@ Use these as unit tests. Tolerance 1e-6 cents.
 | Circle model, bridges, gaps | `TuningLean/HybridMean.lean` | `pos`, `fifth_*`, `gaps_sum`, `mean_gaps`, `third_*`, `stretch_gaps` |
 | Thirds budget and limits | `TuningLean/HybridMean.lean` | `thirds_sum`, `good_thirds_bound`, `at_most_eight`, `at_most_four`, `hm_eight` |
 | Key rule, mirror, served keys | `TuningLean/HomeKey.lean` | `home_key`, `far_key`, `served_keys`, `narrow_iff`, `rotate_six`, `rotate_six_third`, `near_closer_iff`, `bridge_order` |
+| Good thirds by bridge | `TuningLean/HomeKey.lean` | `good_count`, `eight_good_iff`, `four_good_of`, `third_gt` |
+| Key change by a fifth | `TuningLean/HomeKey.lean` | `step_fifth`, `step_fifth_shortfall` |
 | Stretched Helmholtz | `TuningLean/HybridMean.lean` | `helmX`, `helm_gaps`, `helm_thirds`, `helm_four` |
 | Baroque Clavitone | `TuningLean/Baroque.lean` | `bq_gaps`, `bq_thirds`, `bq_four`, `bq_semitones`, `bq_kersting` |
 | Romantic Meantone semitones | `TuningLean/Semitones.lean` | `rm_semitones`, `rm_S2`, `rm_kersting` |
