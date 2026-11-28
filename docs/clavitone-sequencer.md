@@ -29,7 +29,9 @@ multiply by 1200 to convert.
 
 ## 2. The core model: a circle of 12 fifths, two chains, one bridge
 
-All three PATH temperaments are one structure (`TuningLean/HybridMean.lean`):
+On pure octaves, all three PATH temperaments are one structure
+(`TuningLean/HybridMean.lean`). On stretched octaves they also differ by the **route** between
+the chains (§3.6): the formula below is then the `fifth` route with one uniform octave `o`.
 
 - 12 **positions** along the circle of fifths, `k = 0 … 11`. Position 0 is the chain's
   starting note; the key's tonic sits at position 3 (see §3.1).
@@ -70,12 +72,15 @@ Proved facts the implementation can rely on and should unit-test against:
 ### 3.1 Key (rotation)
 
 The key picks the rotation. Rotation moves the good thirds onto the keys the music centers
-on; it never changes the set of interval sizes.
+on. On pure octaves it never changes the set of interval sizes. On a piano's octaves it
+does: the stretch differs by register, so a tuning must be rebuilt from its starting note
+(§3.6), not rotated.
 
 **Rule: put the key's tonic at position 3.** The chain then starts three fifths flat of the
 key (`start = key − 3 fifths`), and the bridge ties the key's IV to its vi. For G: the
 chain starts on B♭ and the bridge is C–E. This is proved (`home_key` in
-`TuningLean/HomeKey.lean`), for any octave size and any bridge:
+`TuningLean/HomeKey.lean`), for any bridge, on pure octaves, and on a uniform stretched
+octave for the `fifth` route only (§3.6 gives what changes on the other routes):
 
 - The chords I, IV, V, iii and vi all have **pure fifths**.
 - All six major and minor chords of the key (I, IV, V, ii, iii, vi) have the major third
@@ -178,11 +183,11 @@ synt/2 from each.
 
 ### 3.3 Octave size
 
-Pure (1200) or stretched (piano). Stretch shifts the comma between the gaps
-(`stretch_gaps`: two octaves' worth comes off the bridge gap and five off the other;
-`helm_gaps`: Stretched Helmholtz's single tempered fifth carries pyth − 7·stretch). The
-**limit theorems in §4 are proved only for pure octaves.** With stretch, show the meter
-without the "proved maximum" marker, or label it as approximate.
+Pure (1200) or stretched (piano). The circle of fifths spans seven octaves, so stretch
+takes seven octaves' worth of the comma off the fifths. **Which fifths get it depends on the
+route** (§3.6). The **limit theorems in §4, the mirror, the served keys, and the eight-good
+window are proved only for pure octaves.** With stretch, show the meter without the "proved
+maximum" marker, or label it as approximate.
 
 ### 3.4 Unison detune (listening parameter)
 
@@ -204,6 +209,153 @@ What still holds for any placement, since these theorems take an arbitrary list 
 fifths: `thirds_sum`, `good_thirds_bound`, `at_most_eight`, `at_most_four`, and Kersting's
 Theorem 3 check (§4). What is **not** proved: the per-preset closed forms for `k > 2`.
 Compute those numerically, and do not label them as verified.
+
+### 3.6 Route (how chain two is reached)
+
+The route is the sequence of intervals that carries the tuning from chain one to chain two.
+It is a parameter in its own right (`TuningLean/Routes.lean`).
+
+**Why it matters.** A rational 4th is a 5th less a *pure* octave, not less a stretched one.
+So "down an octave and a rational 4th" lands one octave's stretch higher than "up a 5th and
+down two octaves". On pure octaves every route gives the same notes (`Tuned.eq_pure`), and
+the route can be ignored.
+
+**Level 1: one uniform stretch.** Let every octave be `o = 1200 + σ` cents. Then every
+fifth is its pure-octave size plus a whole number of stretches, its **share**, and the
+twelve shares always add up to seven (`Tuned.fifth_eq`, `share_sum`):
+
+```
+fifth k = (pure-octave fifth k) + share[k] · σ          Σ share[k] = 7
+third i = (pure-octave third i) + (share[i] + share[i+1] + share[i+2] + share[i+3] − 2) · σ
+```
+
+The shares follow from how each interval is tuned:
+
+- A chain link tuned as a rational **5th** takes 0. Tuned as a rational **4th** it takes 1,
+  so its 5th is one stretch wide. Tuned as a rational **12th** it takes −1.
+- The **near gap** takes 2 if the bridge is tuned as a 3rd and 1 if as a 10th, less 1 for
+  each of the three links under the bridge that is tuned as a 4th.
+- The **far gap** takes whatever is left of the seven.
+- With **no bridge**, one chain of eleven rational 5ths puts all seven on its one gap
+  (`Chained.gap`).
+
+| Route | As tuned | Shares, positions 0–5 | Shares, positions 6–11 | Lean |
+|---|---|---|---|---|
+| `fifth` | bridge third, a 5th up, two octaves down (Romantic Meantone) | 0 0 0 0 0 **2** | 0 0 0 0 0 **5** | `fifth_route` |
+| `fourth` | bridge third, an octave down, a rational 4th down (Baroque) | 0 0 0 0 0 **2** | **1** 0 0 0 0 **4** | `fourth_route` |
+| `octaves` | no bridge third: chain two's top down three octaves (Stretched Helmholtz) | 0 0 0 0 0 **7** | 0 0 0 0 0 **0** | `octaves_route` |
+
+Consequences to show in the app:
+
+- `fifth`: every chain fifth stays rational; the four near thirds stay exactly `X`; the far
+  thirds widen by 3σ; the Pythagorean thirds narrow by 2σ.
+- `fourth`: the link tuned as a 4th (E–B in Baroque) is σ **wide** as a 5th. Only the bridge
+  third itself is `X`; the other three near thirds are `X + σ`; the far thirds widen by 2σ
+  (`fourth_route_thirds`). The far gap turns wider than pure once 4σ exceeds its pure-octave
+  narrowing (for the pure bridge, once σ exceeds about half a cent).
+- `octaves`: the far gap's fifth is rational; the near gap takes all seven; no third is
+  tuned, so the bridge third comes out as `5o − 8P`, the schismatic third plus 5σ.
+- Other routes are possible and are covered by the same rule (`tuned_of_shares`): for
+  example a bridge tuned as a 10th gives 1 and 6, and tuning all ten links as 4ths gives
+  each link 1 and the gaps −1 and −2, which makes the gaps worse.
+
+**Level 2: each octave its own stretch.** On a real piano the stretch differs by register.
+Write `stretch(n)` for the stretch of the octave above key `n`. Then each interval is its
+pure-octave size plus the stretches of the *particular* octaves its route crosses; the
+share of level 1 is the count of those octaves. For the three routes as their generators
+tune them (MIDI key numbers; C4 = 60):
+
+| Route | Interval | Pure-octave size plus | Lean |
+|---|---|---|---|
+| `fifth` from C3 | near gap B3–F♯4 | stretch(59) + stretch(71) | `FifthRoute.near_gap` |
+| | far gap F4–C5 | stretch(48) + stretch(60) + stretch(49) + stretch(61) + stretch(65) | `FifthRoute.far_gap` |
+| `fourth` around C4 | 5th E3–B3 | stretch(47) | `FourthRoute.wide_fifth` |
+| | near gap A3–E4 | stretch(57) + stretch(69) | `FourthRoute.near_gap` |
+| | far gap D♯4–A♯4 | stretch(46) + stretch(58) + stretch(52) + stretch(63) | `FourthRoute.far_gap` |
+| | third G3–B3 (from `X`) | stretch(47) + stretch(55) − stretch(52) | `FourthRoute.third_g` |
+| `octaves` from C♯3 | near gap B3–F♯4 | stretch(42) + stretch(54) + stretch(48) + stretch(60) + stretch(72) + stretch(59) + stretch(71) | `OctavesRoute.near_gap` |
+| | 5th F4–C5 (from rational) | stretch(65) − stretch(72) | `OctavesRoute.far_fifth` |
+
+In general an interval moved up an octave changes by the difference of the stretches at
+its two ends (`interval_up_octave`). So on a real piano an interval has a different size in
+each octave, there is no single circle of twelve fifths, and a tuning built from a different
+starting note is a different tuning. Compute tables from the generator's actual steps; use
+the shares to explain them.
+
+**Level 3: what a property of the stretch buys.**
+
+- **Uniform** (every octave the same): intervals are the same in every octave
+  (`uniform_interval`), and level 1 holds exactly (`FifthRoute.uniform`,
+  `FourthRoute.uniform`, `OctavesRoute.uniform`).
+- **In range on a set of keys** (`InRange p a b lo hi`: the octaves above keys `lo` to `hi`
+  stretch by between `a` and `b`; nothing is assumed about any other octave). This is the
+  method "limit the inharmonicity to a range, then compute the two extremes":
+  - Compute the tuning twice, at the uniform stretches `a` and `b`. Every gap of a route
+    then lies between its two computed sizes: an interval with share `n ≥ 0` lies between
+    its pure-octave size plus `n·a` and plus `n·b` (`FifthRoute.bounded`,
+    `FourthRoute.bounded`, `OctavesRoute.bounded`).
+  - The range each route needs is only the octaves it crosses: keys 48–71 (C3 to B4) for
+    `fifth`, 46–69 for `fourth`, 42–72 for `octaves`. Notes outside may be out of range
+    (the top octave, the wound bass) without affecting these claims. Say so in the UI:
+    which keys the claim covers, and that nothing is claimed for the rest.
+  - **Caveat: mixed signs.** An interval that takes its octaves with both signs is *not*
+    bounded by the two uniform extremes. The `fourth` route's third on G is
+    `X + stretch(47) + stretch(55) − stretch(52)`: it lies between `X + 2a − b` and
+    `X + 2b − a`, a further `b − a` to either side of the extremes `X + a` and `X + b`.
+    For such intervals compute all the corners, or widen the two extremes by `b − a` per
+    opposing octave.
+  - Within range, the stretch only helps the `fifth` route's gaps: if `a ≥ 0` and `2b` and
+    `5b` are no more than the gaps' pure-octave narrowings, both gap fifths are at least
+    as wide as on pure octaves and neither is wider than pure (`FifthRoute.eased`). For
+    the mean bridge that is `b ≤ 2.54` cents per octave.
+  - Across registers: an interval and its copy `m` octaves higher, both inside the notes
+    the in-range octaves span, differ by at most `m·(b − a)`
+    (`interval_register_bound`).
+- **A range of inharmonicity** gives a range of stretch. With octaves tuned to the lower
+  string's 2nd partial, a string with coefficient `c` stretches its octave by
+  `octStretch(c) = log2(1 + 3c/2)` octaves, which grows with `c`. So coefficients between
+  `cl` and `ch` on keys `lo` to `hi` give `InRange p octStretch(cl) octStretch(ch) lo hi`
+  (`inRange_of_inharmonicity`). At the Equal Pythagorean coefficient `c* ≈ 0.001292` each
+  octave stretches by a seventh of the Pythagorean comma, 3.351 cents (`octStretch_cStar`).
+  With coefficients between 0 and `c*` from F♯2 to C5, Stretched Helmholtz's one tempered
+  fifth lies between the Pythagorean wolf (harmonic strings) and a rational fifth (Equal
+  Pythagorean, all twelve fifths rational) (`OctavesRoute.span`). That is the route's
+  whole span, a Pythagorean comma wide. It is not a zone; do not present it as one.
+- **In small commas: each preset's zone is measured in schismas.** At the stretch of real
+  strings, a fraction of a cent to a cent or so per octave in the middle of the keyboard,
+  each preset pays off a schisma (1.953721 cents), not a Pythagorean comma. With `s` the
+  stretch per octave, in cents, on a uniform stretch:
+
+  | Preset | Interval | Size | Landmark |
+  |---|---|---|---|
+  | Stretched Helmholtz | thirds on D, A, E, B | pure − schisma + 5s | pure at `s = schisma/5 = 0.3907` |
+  | Stretched Helmholtz | fifth B–F♯ | 3/2 − syntonic − schisma + 7s | exactly a syntonic comma narrow at `s = schisma/7 = 0.2791` |
+  | Baroque Clavitone | fifth D♯–A♯ | 3/2 − schisma + 4s | pure at `s = schisma/4 = 0.4884`, wide beyond |
+  | Baroque Clavitone | fifth A–E | 3/2 − syntonic + 2s | |
+  | Baroque Clavitone | fifth E–B | 3/2 + s | |
+  | Romantic Meantone | fifth B–F♯ | 3/2 − syntonic/2 + 2s | equal to F–C at `s = schisma/3 = 0.6512` |
+  | Romantic Meantone | fifth F–C | 3/2 − syntonic/2 − schisma + 5s | |
+
+  Proved as `OctavesRoute.pure_iff`, `OctavesRoute.synt_iff`, `FourthRoute.pure_iff`,
+  `FifthRoute.balanced_iff`. With a range of stretch `a` to `b` in place of `s`, each size
+  lies between its values at `a` and `b` (`FifthRoute.commas`, `FourthRoute.commas`,
+  `OctavesRoute.commas`), on the keys of the previous bullet.
+- **The Stretched Helmholtz zone.** Its four schismatic thirds are closer to pure than on
+  pure octaves exactly when `0 < s < 2·schisma/5 = 0.7815` cents per octave
+  (`OctavesRoute.zone_iff`), a zone centred on the stretch that makes them pure. In
+  coefficients that is `0 < c < cHelmUp`, with `cHelmUp` between 0.0003 and 0.000302 and
+  the centre `cHelm` between 0.00015 and 0.000151 (`helm_zone_iff`, `cHelm_bounds`,
+  `cHelmUp_bounds`). It is about a ninth as wide as the Equal Pythagorean zone
+  (`c* ≈ 0.001292`, upper edge 0.002586). Per note, not uniform: if the octaves above F♯2
+  to C5 each stretch by between 0 and 0.7815 cents, the thirds A3–C♯4, B3–D♯4, D4–F♯4 and
+  E4–G♯4 are each within a schisma of pure, and B3–F♯4 is between 23.46 and 17.99 cents
+  narrow: a syntonic comma, to within a schisma below and 1.8 schismas above
+  (`OctavesRoute.zone`, `OctavesRoute.goldilocks`). The app can show this as a meter: where
+  the measured stretch of those octaves falls between 0 and 0.78 cents.
+- **Rising** (stretch never decreases up the keyboard): no interval narrows when moved up
+  an octave (`monotone_interval`). A real piano's stretch is not rising over the whole
+  keyboard (it also grows in the wound bass strings), so apply this only within a range
+  where it is.
 
 ## 4. Readouts
 
@@ -284,9 +436,11 @@ between steps:
 Interpolating `X` between two valid values stays valid (the valid range is an interval).
 Changing the key moves notes by whole positions, so glide by pitch, not by position.
 
-**How many notes a key change retunes** (same `X` and octave before and after):
+**How many notes a key change retunes** (same `X` and octave before and after; pure
+octaves, or one uniform stretched octave on the `fifth` route; on a real piano the tuning
+is rebuilt from the new start, and every note may move a little):
 
-- **Up one fifth: exactly two notes** (`step_fifth`, any `X` and octave size). Measured
+- **Up one fifth: exactly two notes** (`step_fifth`). Measured
   from any of the other ten notes, the old starting note (old position 0) rises by the far
   gap's shortfall, `P − fifth 11`, and the note at old position 6 rises by the near gap's
   shortfall, `P − fifth 5`. The other ten notes keep their pitch, including the old and new
@@ -332,8 +486,26 @@ Use these as unit tests. Tolerance 1e-6 cents.
 
 - That a tuning "sounds better". The proofs cover interval arithmetic, not perception. The
   psychoacoustic claims in the PATH article are not formalized.
-- That a particular piano falls in the PATH "Goldilocks zone". Not formalized.
-- That the readouts for stretched octaves or `k > 2` gaps are verified.
+- That a particular piano falls in the PATH "Goldilocks zone", or in the Stretched
+  Helmholtz zone. The zones are proved; whether a piano is in one is a measurement.
+- That Stretched Helmholtz's tempered fifth is anywhere near pure at a piano's stretch. In
+  its zone it stays about a syntonic comma narrow.
+- That the readouts for `k > 2` gaps are verified.
+- That the pure-octave results hold on stretched octaves: the limits of four pure and eight
+  good thirds, the mirror, the served keys, and the home-key rule on the `fourth` route.
+  On stretched octaves only the share rules of §3.6 are proved.
+
+### Routes on a uniform stretch of 1 cent per octave
+
+Offsets in cents: fifths from 3/2, thirds from 5/4.
+
+- `fifth`, `X` = mean third, from C: B–F♯ −8.75, F–C −7.71, other fifths 0. Thirds on D, A,
+  E, B +10.75; on G♯, D♯, A♯, F +11.80; on C, G, F♯, C♯ +19.51.
+- `fourth`, `X` = pure, from B♭: A–E −19.51, E–B +1.00, D♯–A♯ +2.05, other fifths 0. Thirds
+  on C 0; on G, D, A +1.00; on E +20.51; on B, B♭, F +19.51; on F♯, C♯, G♯, D♯ +21.55.
+- `octaves`, from C: B–F♯ −16.46, every other fifth 0. Thirds on D, A, E, B +3.05; the
+  other eight +19.51.
+- With the stretch set to 0, all three routes give the pure-octave values above.
 
 ## 9. Proof index
 
@@ -344,6 +516,12 @@ Use these as unit tests. Tolerance 1e-6 cents.
 | Key rule, mirror, served keys | `TuningLean/HomeKey.lean` | `home_key`, `far_key`, `served_keys`, `narrow_iff`, `rotate_six`, `rotate_six_third`, `near_closer_iff`, `bridge_order` |
 | Good thirds by bridge | `TuningLean/HomeKey.lean` | `good_count`, `eight_good_iff`, `four_good_of`, `third_gt` |
 | Key change by a fifth | `TuningLean/HomeKey.lean` | `step_fifth`, `step_fifth_shortfall` |
+| Routes, uniform stretch | `TuningLean/Routes.lean` | `Tuned`, `share`, `share_sum`, `Tuned.fifth_eq`, `Tuned.eq_pure`, `Tuned.third_eq`, `tuned_of_shares`, `fifth_route`, `fourth_route`, `fourth_route_thirds`, `Chained.gap`, `octaves_route` |
+| Routes, any stretch | `TuningLean/Routes.lean` | `stretch`, `interval_up_octave`, `FifthRoute.*`, `FourthRoute.*`, `OctavesRoute.*` |
+| Properties of the stretch | `TuningLean/Routes.lean` | `uniform_interval`, `monotone_interval`, `*.uniform`, `InRange`, `*.bounded`, `FifthRoute.eased`, `interval_up_octaves`, `interval_register_bound` |
+| A range of inharmonicity | `TuningLean/Routes.lean` | `octStretch`, `octStretch_cStar`, `stretch_of_partial`, `inRange_of_inharmonicity`, `OctavesRoute.span` |
+| Presets in small commas | `TuningLean/Routes.lean` | `FifthRoute.commas`, `FifthRoute.balanced_iff`, `FourthRoute.commas`, `FourthRoute.pure_iff`, `OctavesRoute.commas`, `OctavesRoute.pure_iff`, `OctavesRoute.synt_iff` |
+| Stretched Helmholtz zone | `TuningLean/Routes.lean` | `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff`, `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` |
 | Stretched Helmholtz | `TuningLean/HybridMean.lean` | `helmX`, `helm_gaps`, `helm_thirds`, `helm_four` |
 | Baroque Clavitone | `TuningLean/Baroque.lean` | `bq_gaps`, `bq_thirds`, `bq_four`, `bq_semitones`, `bq_kersting` |
 | Romantic Meantone semitones | `TuningLean/Semitones.lean` | `rm_semitones`, `rm_S2`, `rm_kersting` |
