@@ -12,3 +12,6 @@ import TuningLean.Semitones
 import TuningLean.Baroque
 import TuningLean.HomeKey
 import TuningLean.Routes
+import TuningLean.Collatz
+import TuningLean.CollatzMirror
+import TuningLean.CollatzEven

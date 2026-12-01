@@ -2,6 +2,8 @@
 
 Lean 4 / Mathlib formalization of the mathematics in
 [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
+That article and the other tuning articles this project supports are at
+[spatiotemporal.io/clavitone.html](https://spatiotemporal.io/clavitone.html).
 
 The proofs are in [`TuningLean/EqualPythagorean.lean`](TuningLean/EqualPythagorean.lean),
 [`TuningLean/TwoStep.lean`](TuningLean/TwoStep.lean),
@@ -259,6 +261,71 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` | The same zone in inharmonicity coefficients: `0 < c < cHelmUp`, with `0.0003 < cHelmUp < 0.000302` and centre `0.00015 < cHelm < 0.000151`, about a ninth as wide as the Equal Pythagorean zone; and its per-note form for strings from F♯2 to C5 |
 | `monotone_interval` | With a stretch that never decreases up the keyboard, no interval narrows when moved up an octave |
 
+## The cycle half of the Collatz conjecture, as circles of 5ths (`Collatz.lean`)
+
+The article section for this file and the three after it is *Circles of 5ths and The Collatz Conjecture*, in [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
+
+The Collatz step halves an even number and sends an odd `n` to `3n + 1`. Its conjecture has two halves: no orbit grows for ever, and `1, 4, 2` is the only cycle. This file states the second half in this project's terms, and proves that statement equivalent to the usual one. **The conjecture is stated, not proved.** It is proved for circles of fewer than 971 links, which is a bound of the known kind.
+
+A *circle* is `k` links, link `i` the ratio `2^(a i) / 3` with `a i ≥ 1`: a pure 5th down (`2/3`), or that raised by whole octaves (`4/3`, `8/3`, …). It starts on `3^(k−1)`. After `k` links it is back on its start times the comma `2^m / 3^k`, where `m` is the total of the `a i`, so the circle is `k` 5ths over `m − k` octaves. Its *beat number* is `2^m − 3^k`.
+
+| Definition or theorem | Statement |
+|---|---|
+| `NoOtherCycle` | The usual statement (a definition, not a theorem): 1, 2 and 4 are the only positive numbers that the Collatz step brings back to themselves |
+| `Closes`, `closes_iff_beat`, `noteSum_eq_sum`, `note_succ` | A circle *closes on* `n` when its notes add up to `n` times its beat number; each note is the one before times `2^(a i) / 3` |
+| `CircleConjecture` | The conjecture in our terms (a definition, not a theorem): the only circle that closes is the circle of 4ths |
+| `noOtherCycle_iff_circleConjecture` | **The two statements are equivalent.** This is the reformulation of Böhm and Sontacchi (1978) |
+| `fourths_close`, `Closes.eq_one_of_fourths` | The circle of 4ths closes on 1, whatever its length, and on nothing else: it is the cycle `1, 4, 2` |
+| `Chain`, `closes_iff_chain` | A circle closes on `n` exactly when whole numbers lead from `n` back to `n`, each the one before up a 12th, plus one, down `a i` octaves |
+| `Chain.tempered` | **A cycle is a circle of tempered 5ths that closes.** The `k` 5ths, each a pure 5th widened by `log₂(1 + 1/(3x))` at its member `x`, add up to exactly `m − k` octaves |
+| `Chain.comma_bounds` | So the `k` pure 5ths fall short of the `m − k` octaves, and by no more than `k` times the widening at the lowest member |
+| `between_bracket`, `widened_short`, `Chain.past_circle` | **A cycle with no low member lies past the next circle of comma space.** For a state of comma space (`m` 5ths just over `d` octaves, `m′` just under `d′`): if `(3B + 1)^m′ < 2^(d′ + m′) B^m′`, that is, the `m′` 5ths still fall short when each is widened by one beat at `B`, then a cycle with no member below `B` has at least `m + m′` links |
+| `ChecksTo`, `Closes.fourths_or_long`, `circleConjectureBelow_of_checks`, `odd_cycle_long` | So if every start below `B` reaches 1, a circle that closes is the circle of 4ths or has at least `m + m′` links; in Collatz terms, an odd number other than 1 returns to itself only after that many odd steps |
+| `checksTo_387`, `checksTo_27114`, `checksTo_99781`, `ChecksTo.extend` | Every start below 387, below 27114, and below 99781 reaches 1: checked by Lean's kernel (the last in ranges), with no added axiom |
+| `circleConjectureBelow_41`, `circleConjectureBelow_306`, `circleConjectureBelow_971`, `odd_cycle_ge_971` | **The circle conjecture holds for circles of fewer than 971 links**: a Collatz cycle other than `1, 4, 2` has at least 971 odd steps |
+| `circleConjectureBelow_15601` | The same below 15601 links, if every start below 80,497,517 reaches 1; that check is not made here |
+
+## The mirror: circles that overshoot, and the step `3n − 1` (`CollatzMirror.lean`)
+
+The circles of the articles, of 12, 53, 359 and 665 5ths, overshoot their octaves. They belong to the mirror step, which halves an even number and sends an odd `n` to `3n − 1`. That step has three known cycles, through 1, 5 and 17, and the conjecture is that it has no others. A circle *closes over on* `n` when its notes add up to `n` times `3^k − 2^m`. **The conjecture is stated, not proved.** It is proved for circles of fewer than 665 links.
+
+| Definition or theorem | Statement |
+|---|---|
+| `stepM`, `knownM`, `NoOtherCycleM` | The mirror step, the 25 numbers of its three known cycles, and the usual statement (a definition, not a theorem) that it brings no other number back to itself |
+| `ClosesOver`, `fifth_circle`, `tone_circle`, `apotome_circle` | The mirrored test, passed by the 5th on 1, the whole tone on 5, and the apotome on 17, whose notes 729, 486, 324, 216, 288, 192, 128 add up to `17 × 139` |
+| `MirrorConjecture`, `noOtherCycleM_iff_mirrorConjecture` | The conjecture in our terms (a definition): a circle that closes over closes on a member of the three known cycles. **It is equivalent to the usual statement** |
+| `ChainM`, `closesOver_iff_chain`, `ChainM.tempered`, `ChainM.comma_bounds` | A circle closes over exactly when whole numbers lead from `n` back to `n`, each the one before up a 12th, less one, down `a i` octaves. Its `k` 5ths, each narrowed by one beat at its member, add up to exactly `m − k` octaves, so the pure 5ths overshoot by at most `k` beats at the lowest member |
+| `narrowed_over`, `ChainM.past_circle` | **A mirror cycle with no low member lies past the next circle of comma space.** For a state of comma space: if `2^(d + m) B^m < (3B − 1)^m`, that is, the `m` 5ths still overshoot when each is narrowed by one beat at `B`, then a cycle with no member below `B` has at least `m + m′` links |
+| `ChecksToM`, `ClosesOver.known_or_long`, `mirrorConjectureBelow_of_checks`, `odd_cycle_longM` | So if every start below `B` falls into a known cycle, a circle that closes over closes on a member of one, or has at least `m + m′` links |
+| `ChecksToM.extend`, `checksToM_296`, `checksToM_8461`, `checksToM_112270` | Every start below 296, below 8461, and below 112270 falls into a known cycle: checked by Lean's kernel in ranges, with no added axiom |
+| `mirrorConjectureBelow_53`, `mirrorConjectureBelow_359`, `mirrorConjectureBelow_665`, `odd_cycle_ge_665` | **The mirror conjecture holds for circles of fewer than 665 links**: a cycle of `3n − 1` other than the three known has at least 665 odd steps |
+| `mirrorConjectureBelow_15601` | The same below 15601 links, if every start below 5,077,797 falls into a known cycle; that check is not made here |
+| `ClosesOver.lift_lt_of_known`, `no_circle_12`, `no_circle_53`, `no_circle_359` | **Our circles do not close.** The known cycles have no odd member above 91, so a circle that closes over on one has every 5th narrowed by at least one beat at 91. Hence no circle of twelve 5ths over seven octaves closes over, nor of 53 over 31, nor of 359 over 210: beats do not temper out the Pythagorean comma, Mercator's comma, or the comma of 359. The 665 circle is left open on the standard axioms; `CollatzNative.lean` settles it with a compiled check |
+
+## The evenly spaced circle bounds every cycle (`CollatzEven.lean`)
+
+Among the circles of `k` links over `m` octaves, the *evenly spaced* one gives note `i` the power of 2 `⌊i m / k⌋`. It is the circle of `k` 5ths tuned inside one octave, and for a circle of comma space it is the circle that `TwoStep.lean` generates. Every cycle is bounded by it. This is the bound of Halbeisen and Hungerbühler (1997); it is sharper than one beat at the lowest member for every 5th, by a factor of about `1 / (2 ln 2) ≈ 0.72`.
+
+| Definition or theorem | Statement |
+|---|---|
+| `evenSum`, `evenLinks`, `noteSum_evenLinks` | The evenly spaced circle and the sum of its notes |
+| `even_lift_eq`, `even_lift_twoStep` | It is the circle tuned inside one octave: note `i` is `i` 5ths down, raised `⌊i D / k⌋` octaves, which for a circle of comma space is `⌊i α⌋`, the octave count that `TwoStep.lean` steps through |
+| `exists_rot_le`, `noteSum_le_evenSum` | **Every circle has a start from which it is never raised further than the evenly spaced circle**, and then its notes add up to no more |
+| `Chain.exists_low`, `ChainM.exists_low` | **Some member of a cycle, times the beat number, is at most the sum of the notes of the evenly spaced circle** (for `3n + 1` and for `3n − 1`) |
+| `Chain.beat_le`, `ChainM.beat_le`, `Chain.exists_lt`, `ChainM.exists_lt` | So if no member is below `B`, then `B` times the beat number is at most that sum; and a cycle has a member below any `U` whose product with the beat number exceeds it |
+| `circle_12_member`, `circle_306_member`, `circle_665_member` | A circle of twelve 5ths over seven octaves that closed over would have a member below 220; a circle of 306 over 179 that closes has one below 72,059; a circle of 665 over 389 that closes over has one below 3,664,766 |
+
+## Longer checks, by compiled evaluation (`CollatzNative.lean`)
+
+The kernel reaches about a hundred thousand starts. This file makes the two longer checks that the 15601 circle needs, by compiled evaluation (`native_decide`). **Each check adds one axiom of its own**, which `#print axioms` lists by name: a theorem that uses it trusts the Lean compiler and runtime, not the kernel alone. The file is therefore not imported by `TuningLean.lean` and is not part of the default build; build it with `lake build TuningLean.CollatzNative` (about five minutes).
+
+| Theorem | Statement |
+|---|---|
+| `checksToM_5077797`, `checksTo_80497517` | Every start below 5,077,797 falls into a known cycle of `3n − 1`; every start below 80,497,517 reaches 1 under `3n + 1` |
+| `mirrorConjectureBelow_15601'`, `odd_cycle_ge_15601M` | So the mirror conjecture holds for circles of fewer than 15,601 links |
+| `no_circle_665` | So no circle of 665 5ths over 389 octaves closes over: with `no_circle_12`, `no_circle_53` and `no_circle_359`, beats temper out none of the commas of the articles' circles |
+| `circleConjectureBelow_15601'`, `odd_cycle_ge_15601` | And the circle conjecture holds for circles of fewer than 15,601 links: a Collatz cycle other than `1, 4, 2` has at least 15,601 odd steps |
+
 ## Not yet formalized
 
 * The psychoacoustic claims of the articles, such as the ease of converging on consonance
@@ -270,6 +337,12 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
   served keys, which are proved for pure octaves only.
 * Whether a particular piano's strings lie in a given range of inharmonicity on a given set
   of keys, which is a measurement. `Routes.lean` proves what follows once they do.
+* The Collatz conjecture, either half, and the conjecture for `3n − 1`. `Collatz.lean` and
+  `CollatzMirror.lean` state the cycle halves, prove the statements equivalent to the usual
+  ones, and prove them only for circles of fewer than 971 and 665 links on the standard
+  axioms, and fewer than 15,601 with the compiled checks of `CollatzNative.lean`.
+* That the evenly spaced circle is the best possible bound of its kind (that its own lowest
+  start attains it), and the bounds for whole ranges of circles that would follow from it.
 
 
 ## Building
