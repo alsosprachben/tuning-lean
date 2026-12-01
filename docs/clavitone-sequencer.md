@@ -371,6 +371,78 @@ the shares to explain them.
   keyboard (it also grows in the wound bass strings), so apply this only within a range
   where it is.
 
+### 3.7 Stretch shares (spreading the stretch)
+
+The octave stretch is a second comma, with the opposite sign. Twelve fifths span seven
+octaves, so seven stretches land among the twelve fifths, and the gaps carry the
+Pythagorean comma less those seven. The route is the tempering of that second comma. Offer
+it as a dial, the way a well temperament offers where the comma goes.
+
+**The dial.** `shares[0..11]`: twelve numbers that add up to seven. Every whole-number
+choice is tuned by some route (`spread_realised`). Halves are available only through a
+midpoint reference (below). Each share is tuned like this:
+
+| Share on a chain link | Tune the link as | Its 5th inside the octave |
+|---|---|---|
+| 0 | rational 5th, `3/2` | rational |
+| +1 | rational 4th, `4/3` | one stretch wide |
+| −1 | rational 12th, `3/1` | one stretch narrow |
+| `n` | `3/2 · 2^(−n)` | `n` stretches wide |
+
+The two gaps take what is left of the seven. The bridge is tuned across
+`jb = 2 − (shares[2] + shares[3] + shares[4] + shares[5])` octaves, and inside the octave
+the bridge third is `X − jb·σ` (`Tuned.bridge_eq`). So the bridge third stays exactly `X`
+exactly when the four fifths under it take two stretches. Either enforce that sum, or show
+the shifted bridge.
+
+**Readouts.** The fifths and thirds follow the formulas of 3.6. Add one readout, the
+**balance stretch**. With the mean bridge the two gap fifths differ by
+`schisma − (shares[11] − shares[5])·σ` (`Tuned.gap_diff`), so they are equal at
+`σ = schisma / (shares[11] − shares[5])` (`Tuned.balanced_iff`):
+
+| Route, mean bridge | B–F♯ | F–C | Elsewhere | Balance, cents per octave | Lean |
+|---|---|---|---|---|---|
+| bridge by ear via B4 (`m = 1`) | 1.5 | 5.5 | none | 0.488430 | `half_balanced_iff`, `FifthRoute.ear_balanced_iff` |
+| `fifth` | 2 | 5 | none | 0.651240 | `fifth_route_balanced_iff` |
+| `fourth` | 2 | 4 | 1 on position 6 | 0.976860 | `fourth_route_balanced_iff` |
+| bridge tuned an octave down (`jb = −1`) | 3 | 4 | bridge third `X + σ` | 1.953721 | `octave_bridge_balanced_iff` |
+
+Given a measured stretch for the middle register, show each route's balance point and mark
+the nearest. Do not switch routes automatically: a route changes which fifths are rational.
+
+**Half shares: the bridge reference `m`.** A mean bridge is set halfway between the pure
+third and a Pythagorean reference. If the path to that reference crosses `m` stretched
+octaves, the reference is `m` stretches flat, the bridge is the mean third less `m·σ/2`,
+and on the `fifth` route the gaps take `2 − m/2` and `5 + m/2` (`half_shares`), balancing at
+`σ = schisma / (3 + m)` (`half_balanced_iff`).
+
+| `m` | Path to the Pythagorean F♯4 | Bridge | Gap shares |
+|---|---|---|---|
+| 0 | rational 4ths only: E5 down a 4th to B4, down a 4th to F♯4; or set numerically | mean third | 2 and 5 |
+| 1 | B5 down an octave to B4, down a 4th (the article's by-ear Phase 2) | mean − σ/2 | 1.5 and 5.5 |
+| 2 | B5 down two octaves to B3, up a 5th | mean − σ | 1 and 6 |
+
+Every table the app emits for a mean bridge must state its `m`. The model in `path.py`
+uses `m = 0`. The by-ear procedure in the Romantic Meantone article gives `m = 1`
+(`midpoint_bridge`), a different tuning on a piano: per octave, B3–F♯4 takes the octave
+above B3 and half of the one above B4, and F4–C5 takes its five octaves and the other half
+(`FifthRoute.ear_gaps`); its zone is 0 to half a schisma (`FifthRoute.ear_zone_iff`).
+
+**One chain.** The `octaves` route puts all seven stretches on B–F♯. The same chain tuned
+inside one octave, by 5ths up and 4ths down from F♯3, puts one stretch on each of seven
+fifths, at positions 0, 2, 4, 5, 7, 9, 11 (C–G, D–A, E–B, B–F♯, C♯–G♯, D♯–A♯, F–C), and
+leaves the other five rational (`in_octave_chain`). That is the most even whole-number
+spread.
+
+**Limits.**
+
+- The unit is a whole octave's stretch, or half of one through a midpoint. A comma can be
+  split in any fraction; the stretch cannot.
+- On a real piano each unit is a particular octave (level 2 of 3.6), so the dial is which
+  octaves, not only how many. Low octaves stretch less than high ones.
+- A nonzero share on a chain link costs that fifth its rational size inside the octave.
+- `spread_realised` and the balance points are for a uniform stretch.
+
 ## 4. Readouts
 
 ### 4.1 Thirds meter (proved ceiling)
@@ -534,6 +606,8 @@ Offsets in cents: fifths from 3/2, thirds from 5/4.
 | Routes, any stretch | `TuningLean/Routes.lean` | `stretch`, `interval_up_octave`, `FifthRoute.*`, `FourthRoute.*`, `OctavesRoute.*` |
 | Properties of the stretch | `TuningLean/Routes.lean` | `uniform_interval`, `monotone_interval`, `*.uniform`, `InRange`, `*.bounded`, `FifthRoute.eased`, `interval_up_octaves`, `interval_register_bound` |
 | A range of inharmonicity | `TuningLean/Routes.lean` | `octStretch`, `octStretch_cStar`, `stretch_of_partial`, `inRange_of_inharmonicity`, `OctavesRoute.span` |
+| Stretch shares | `TuningLean/Routes.lean` | `spread_realised`, `Tuned.bridge_eq`, `Tuned.gap_diff`, `Tuned.balanced_iff`, `fifth_route_balanced_iff`, `fourth_route_balanced_iff`, `octave_bridge_balanced_iff`, `in_octave_chain` |
+| Half shares, bridge by ear | `TuningLean/Routes.lean` | `half_shares`, `half_balanced_iff`, `midpoint_bridge`, `FifthRoute.ear_gaps`, `FifthRoute.ear_balanced_iff`, `FifthRoute.ear_zone_iff` |
 | Presets in small commas | `TuningLean/Routes.lean` | `FifthRoute.commas`, `FifthRoute.balanced_iff`, `FourthRoute.commas`, `FourthRoute.pure_iff`, `OctavesRoute.commas`, `OctavesRoute.pure_iff`, `OctavesRoute.synt_iff` |
 | Preset zones | `TuningLean/Routes.lean` | `FifthRoute.zone_iff`, `FifthRoute.zone`, `FourthRoute.zone_iff`, `FourthRoute.zone`, `OctavesRoute.zone_iff`, `OctavesRoute.zone` |
 | Stretched Helmholtz zone | `TuningLean/Routes.lean` | `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff`, `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` |

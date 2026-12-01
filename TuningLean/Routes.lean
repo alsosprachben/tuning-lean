@@ -68,6 +68,23 @@ by key number), and `stretch p n` is the stretch of the octave above key `n`.
   and `c*`, Stretched Helmholtz's one tempered 5th lies between the Pythagorean wolf and a
   rational 5th. That is the route's whole span, not a zone.
 
+**Spreading the stretch.** The route decides where the seven stretches go, as a temperament
+decides where a comma goes.
+
+* `spread_realised`: every whole-number spread of seven stretches over the twelve fifths
+  is tuned by some route. `Tuned.bridge_eq`: the bridge 3rd stays exactly `X` when the four
+  fifths under it take two.
+* `Tuned.gap_diff`, `Tuned.balanced_iff`: with the mean bridge, the two gap 5ths differ by
+  a schisma less one stretch for each share the far gap has over the near gap.
+  `fifth_route_balanced_iff`, `fourth_route_balanced_iff`, `octave_bridge_balanced_iff`:
+  shares 2 and 5 balance at a third of a schisma, 2 and 4 at a half, 3 and 4 at a whole one.
+* `half_shares`, `half_balanced_iff`: a bridge set halfway to a reference that lies `m`
+  stretches flat gives the gaps `2 - m/2` and `5 + m/2`. `midpoint_bridge`,
+  `FifthRoute.ear_gaps`, `FifthRoute.ear_balanced_iff`, `FifthRoute.ear_zone_iff`: this is
+  Romantic Meantone as tuned by ear, with `m = 1`, which balances at a quarter of a schisma.
+* `in_octave_chain`: one chain tuned inside a single octave puts one stretch on each of
+  seven 5ths, where the three-octave route puts all seven on one.
+
 **In small commas.** At the stretch of real strings each preset pays off a schisma, not a
 Pythagorean comma.
 
@@ -303,6 +320,146 @@ theorem octaves_route {o : ℝ} {f : ℕ → ℝ} (h : Chained o (fun _ => 0) f)
     rw [hl, (helm_gaps o).1]
   · rw [hl, HybridMean.fifth_pure o _ hk h5 h11]
 
+/-! ## Spreading the stretch
+
+Twelve fifths span seven octaves, so seven stretches land among the twelve fifths. The route
+decides where, as a temperament decides where a comma goes. -/
+
+/-- The bridge 3rd, inside the octave, is `X` less one stretch for each octave the bridge
+is tuned across. With the bridge tuned inside the octave (`jb = 0`) it is exactly `X`, and
+its four fifths take exactly two stretches. -/
+theorem Tuned.bridge_eq {o X : ℝ} {j : ℕ → ℤ} {jb : ℤ} {f : ℕ → ℝ} (h : Tuned o X j jb f) :
+    f 2 + f 3 + f 4 + f 5 - 2 * o = X - jb * (o - 1) := by
+  linear_combination h.bridge
+
+/-- **Every spread of the seven stretches is a route.** For any whole numbers `s k` on the
+twelve fifths that add up to seven, some route tunes each fifth to its pure-octave size plus
+`s k` stretches. Its links are tuned as `3/2 · 2^(-s k)`, and its bridge across
+`2 - (s 2 + s 3 + s 4 + s 5)` octaves: inside the octave exactly when the four fifths under
+the bridge take two stretches. -/
+theorem spread_realised (o X : ℝ) (s : ℕ → ℤ) (hs : ∑ k ∈ range 12, s k = 7) :
+    ∃ (j : ℕ → ℤ) (jb : ℤ) (f : ℕ → ℝ), Tuned o X j jb f ∧
+      jb = 2 - (s 2 + s 3 + s 4 + s 5) ∧ ∀ k, k < 12 → f k = fifth 1 X k + s k * (o - 1) := by
+  refine ⟨fun k => -s k, 2 - (s 2 + s 3 + s 4 + s 5), _, tuned_of_shares o X _ _, rfl, ?_⟩
+  intro k _
+  have hsh : share (fun k => -s k) (2 - (s 2 + s 3 + s 4 + s 5)) k = s k := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hs
+    unfold share
+    split_ifs with h5 h11
+    · subst h5; ring
+    · subst h11; linarith
+    · ring
+  simp only [hsh]
+
+/-- **The route sets the balance.** With the mean bridge, the two gap 5ths of any route
+differ by a schisma less one stretch for each share the far gap has over the near gap. -/
+theorem Tuned.gap_diff {o : ℝ} {j : ℕ → ℤ} {jb : ℤ} {f : ℕ → ℝ} (h : Tuned o mean3 j jb f) :
+    f 5 - f 11 = schisma - ((share j jb 11 - share j jb 5 : ℤ) : ℝ) * (o - 1) := by
+  rw [h.fifth_eq (show 5 < 12 by norm_num), h.fifth_eq (show 11 < 12 by norm_num),
+    fifth_gap1, fifth_gap2, mean3_eq]
+  unfold schisma pyth synt
+  push_cast
+  ring
+
+/-- The two gap 5ths are equal exactly when those extra shares make up the schisma. -/
+theorem Tuned.balanced_iff {o : ℝ} {j : ℕ → ℤ} {jb : ℤ} {f : ℕ → ℝ}
+    (h : Tuned o mean3 j jb f) :
+    f 5 = f 11 ↔ ((share j jb 11 - share j jb 5 : ℤ) : ℝ) * (o - 1) = schisma := by
+  have := h.gap_diff
+  constructor <;> intro h' <;> linarith
+
+/-- The fifth route with the mean bridge (shares 2 and 5) balances at a third of a
+schisma. -/
+theorem fifth_route_balanced_iff (o : ℝ) :
+    fifth o mean3 5 = fifth o mean3 11 ↔ o - 1 = schisma / 3 := by
+  have h5 : share (fun _ => 0) 0 5 = 2 := by decide
+  have h11 : share (fun _ => 0) 0 11 = 5 := by decide
+  rw [(fifth_route o mean3).balanced_iff, h11, h5]
+  push_cast
+  constructor <;> intro h' <;> linarith
+
+/-- The fourth route with the mean bridge (shares 2 and 4, and 1 on the link tuned as a
+4th) balances at half a schisma. -/
+theorem fourth_route_balanced_iff {o : ℝ} {f : ℕ → ℝ} (h : Tuned o mean3 fourthLinks 0 f) :
+    f 5 = f 11 ↔ o - 1 = schisma / 2 := by
+  have h5 : share fourthLinks 0 5 = 2 := by decide
+  have h11 : share fourthLinks 0 11 = 4 := by decide
+  rw [h.balanced_iff, h11, h5]
+  push_cast
+  constructor <;> intro h' <;> linarith
+
+/-- With the mean bridge tuned an octave down (shares 3 and 4), the gaps balance at a whole
+schisma, and the bridge 3rd inside the octave is one stretch wider than the mean 3rd. -/
+theorem octave_bridge_balanced_iff {o : ℝ} {f : ℕ → ℝ}
+    (h : Tuned o mean3 (fun _ => 0) (-1) f) :
+    (f 5 = f 11 ↔ o - 1 = schisma) ∧ f 2 + f 3 + f 4 + f 5 - 2 * o = mean3 + (o - 1) := by
+  have h5 : share (fun _ => 0) (-1) 5 = 3 := by decide
+  have h11 : share (fun _ => 0) (-1) 11 = 4 := by decide
+  refine ⟨?_, ?_⟩
+  · rw [h.balanced_iff, h11, h5]
+    push_cast
+    constructor <;> intro h' <;> linarith
+  · rw [h.bridge_eq]
+    push_cast
+    ring
+
+/-- **A midpoint reference gives half shares.** Set the bridge halfway between the pure 3rd
+and a Pythagorean reference that is reached through `m` stretched octaves, and so lies `m`
+stretches flat. The bridge is then the mean 3rd less `m / 2` stretches, and on the fifth
+route the gaps take `2 - m / 2` and `5 + m / 2`. -/
+theorem half_shares (o : ℝ) (m : ℤ) :
+    fifth o (mean3 - m * (o - 1) / 2) 5 = fifth 1 mean3 5 + (2 - (m : ℝ) / 2) * (o - 1) ∧
+    fifth o (mean3 - m * (o - 1) / 2) 11 =
+      fifth 1 mean3 11 + (5 + (m : ℝ) / 2) * (o - 1) := by
+  simp only [fifth_gap1, fifth_gap2]
+  constructor <;> ring
+
+/-- With that bridge the two gap 5ths are equal exactly when `3 + m` stretches make up the
+schisma. -/
+theorem half_balanced_iff (o : ℝ) (m : ℤ) :
+    fifth o (mean3 - m * (o - 1) / 2) 5 = fifth o (mean3 - m * (o - 1) / 2) 11 ↔
+      (3 + (m : ℝ)) * (o - 1) = schisma := by
+  rw [fifth_gap1, fifth_gap2, mean3_eq]
+  unfold schisma pyth synt
+  constructor
+  · intro h; linear_combination (-1 : ℝ) * h
+  · intro h; linear_combination (-1 : ℝ) * h
+
+/-- The links of one chain tuned inside a single octave from F♯: a rational 4th down at
+positions 0, 2, 4, 7, 9, 11, and a rational 5th up at the other five. -/
+def inOctaveLinks (k : ℕ) : ℤ :=
+  if k = 0 ∨ k = 2 ∨ k = 4 ∨ k = 7 ∨ k = 9 ∨ k = 11 then -1 else 0
+
+/-- **One chain tuned inside an octave spreads the stretch evenly.** Where the three-octave
+route puts all seven stretches on the one tempered 5th, the same chain tuned by 5ths up and
+4ths down inside one octave puts one stretch on each of seven 5ths, at positions 0, 2, 4,
+5, 7, 9, 11 of the circle, and leaves the other five rational. -/
+theorem in_octave_chain {o : ℝ} {f : ℕ → ℝ} (h : Chained o inOctaveLinks f) :
+    f 5 = (7 - 11 * P) + (o - 1) ∧
+    (∀ k, (k = 0 ∨ k = 2 ∨ k = 4 ∨ k = 7 ∨ k = 9 ∨ k = 11) → f k = P + (o - 1)) ∧
+    (∀ k, (k = 1 ∨ k = 3 ∨ k = 6 ∨ k = 8 ∨ k = 10) → f k = P) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hs : (7 + inOctaveLinks 0 + inOctaveLinks 1 + inOctaveLinks 2 + inOctaveLinks 3 +
+        inOctaveLinks 4 + inOctaveLinks 6 + inOctaveLinks 7 + inOctaveLinks 8 +
+        inOctaveLinks 9 + inOctaveLinks 10 + inOctaveLinks 11 : ℤ) = 1 := by decide
+    rw [h.gap, hs]
+    push_cast
+    ring
+  · intro k hk
+    have hl := h.link k (by omega) (by omega)
+    have hj : inOctaveLinks k = -1 := by
+      rcases hk with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rw [hj] at hl
+    push_cast at hl
+    linarith
+  · intro k hk
+    have hl := h.link k (by omega) (by omega)
+    have hj : inOctaveLinks k = 0 := by
+      rcases hk with rfl | rfl | rfl | rfl | rfl <;> decide
+    rw [hj] at hl
+    push_cast at hl
+    linarith
+
 /-! ## Level 2: each octave its own stretch -/
 
 /-- The stretch of the octave above key `n`, on a keyboard with pitches `p` in octaves. -/
@@ -499,6 +656,50 @@ theorem FifthRoute.zone {a b : ℝ} {p : ℤ → ℝ} (h : FifthRoute mean3 p)
   obtain ⟨⟨n1, n2⟩, ⟨f1, f2⟩⟩ := h.commas hb
   rw [abs_le]
   constructor <;> linarith
+
+/-- **The bridge as tuned by ear takes half a stretch.** Set F♯4 halfway between the pure
+3rd above D4 and the rational 4th below B4, with B4 an octave below B5, the top of chain
+one. The bridge is then the mean 3rd less half the stretch of the octave B4–B5. -/
+theorem midpoint_bridge {p : ℤ → ℝ} (ha : p 69 - p 62 = P) (he : p 76 - p 69 = P)
+    (hb : p 83 - p 76 = P) (hm : p 66 = ((p 62 + L) + (p 71 - (1 - P))) / 2) :
+    p 66 - p 62 = mean3 - stretch p 71 / 2 := by
+  have e := octave_eq p 71
+  norm_num at e
+  rw [mean3_eq]
+  linarith
+
+/-- **Romantic Meantone as tuned by ear.** With that bridge, B3–F♯4 takes the octave above
+B3 and half of the one above B4, and F4–C5 takes its five octaves and the other half. -/
+theorem FifthRoute.ear_gaps {p : ℤ → ℝ} (h : FifthRoute (mean3 - stretch p 71 / 2) p) :
+    p 66 - p 59 = (P - synt / 2) + stretch p 59 + stretch p 71 / 2 ∧
+    p 72 - p 65 = (P - synt / 2 - schisma) + stretch p 48 + stretch p 60 + stretch p 49 +
+      stretch p 61 + stretch p 65 + stretch p 71 / 2 := by
+  rw [h.near_gap, h.far_gap, mean3_eq]
+  unfold schisma pyth synt
+  constructor <;> ring
+
+/-- Tuned by ear, on a uniform stretch, the two gap 5ths are equal exactly at a quarter of
+a schisma per octave, not a third. -/
+theorem FifthRoute.ear_balanced_iff {σ : ℝ} {p : ℤ → ℝ}
+    (h : FifthRoute (mean3 - stretch p 71 / 2) p) (hu : ∀ n, stretch p n = σ) :
+    p 66 - p 59 = p 72 - p 65 ↔ σ = schisma / 4 := by
+  obtain ⟨e1, e2⟩ := h.ear_gaps
+  rw [e1, e2]
+  simp only [hu]
+  constructor <;> intro h' <;> linarith
+
+/-- Tuned by ear, the two gap 5ths differ by less than a schisma exactly when each octave
+stretches by more than 0 and less than half a schisma. -/
+theorem FifthRoute.ear_zone_iff {σ : ℝ} {p : ℤ → ℝ}
+    (h : FifthRoute (mean3 - stretch p 71 / 2) p) (hu : ∀ n, stretch p n = σ) :
+    |(p 66 - p 59) - (p 72 - p 65)| < schisma ↔ 0 < σ ∧ σ < schisma / 2 := by
+  obtain ⟨e1, e2⟩ := h.ear_gaps
+  have hd : (p 66 - p 59) - (p 72 - p 65) = schisma - 4 * σ := by
+    rw [e1, e2]
+    simp only [hu]
+    ring
+  rw [hd, abs_lt]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- **The fourth route, as tuned around C4** (Baroque Clavitone on a piano). Chain one B♭2 F3
 C4 G4 D5 A5; the bridge C4–E4; an octave down to E3; a rational 4th down to B2; then B2 F♯3
