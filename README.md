@@ -143,6 +143,7 @@ Pitches are in octaves (base-2 logarithms).
 | `exists_pure_third` | A pure 5/4 third is possible with pure fifths and no octave narrower than pure, by putting most of the comma into the two octaves the third crosses |
 | `augmented_triad` | With pure octaves, if two thirds of an augmented triad are pure, the third is 32/25, wider than pure by the lesser diesis |
 | `fourths_octaves_narrow` | With pure 4/3 fourths (5 chains), the 5 octaves add up to 12 pure fourths, a comma short of 5 octaves, so some octave must be narrower than pure |
+| `within_three_octaves`, `semitone_needs_three` | The step between any two keys is some number of fifths and at most three octaves, and a semitone needs all three: when the fifths carry the tuning along their chains, no two keys are more than three octaves apart in it |
 
 ## The hybrid mean temperament (`HybridMean.lean`)
 
@@ -251,6 +252,10 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `InRange`, `*.bounded` | A range of stretch gives the two extremes: if the octaves a route crosses (keys 48–71 for the fifth route, 46–69 for the fourth, 42–72 for the octaves route) stretch by between `a` and `b`, each gap lies between its sizes at the uniform stretches `a` and `b`, whatever the rest of the keyboard does. The fourth route's third on G takes its octaves with both signs and can lie a further `b − a` outside the two extremes |
 | `FifthRoute.eased` | Within range, with `a ≥ 0` and `2b`, `5b` no more than the gaps' pure-octave narrowings, both gap 5ths are at least as wide as on pure octaves and neither is wider than pure |
 | `interval_up_octaves`, `interval_register_bound` | An interval and its copy `m` octaves higher, both within the range, differ by at most `m (b − a)` |
+| `dev_range` | **Within a range.** If the octaves above keys `lo` through `hi` each stretch by between `a` and `b`, the tuning rises above equal temperament by between `m a` and `m b` over `m` of those octaves, whatever the shape of the stretch inside the range |
+| `dev`, `dev_octave`, `dev_octaves`, `dev_mono` | **The Railsback curve is the running sum of the stretches.** How far a tuning stands above equal temperament along one note name is what it did at the start plus the stretch of every octave between, so it rises all the way up when every octave is stretched |
+| `dev_bend`, `dev_bends_up`, `dev_bends_down`, `dev_fifth` | The bend of the curve is the change of the stretch from one octave to the next: upward where the stretch grows going up, downward where it grows going down, which is the S for strings stiffest at both ends. A chain of 5ths of one size is a straight line against equal temperament |
+| `sloped_interval` | **A steady slope skews exactly.** If the stretch rises by `g` for each key, an interval of `w` keys widens by exactly `w g` for each octave it is moved up, so a 5th skews 7/4 as fast as a major 3rd |
 | `octStretch`, `stretch_of_partial`, `inRange_of_inharmonicity` | With octaves tuned to the 2nd partial, a range of inharmonicity coefficients on a set of keys is a range of stretch on those keys |
 | `octStretch_cStar`, `OctavesRoute.span` | At the Equal Pythagorean coefficient each octave stretches by a seventh of the Pythagorean comma; for coefficients between 0 and `c*` from F♯2 to C5, Stretched Helmholtz's one tempered 5th lies between the Pythagorean wolf and a rational 5th. That is the route's whole span, a Pythagorean comma wide, not a zone |
 | `FifthRoute.commas`, `FourthRoute.commas`, `OctavesRoute.commas` | In small commas: with a range of stretch `a` to `b`, Romantic Meantone's gaps are half a syntonic comma narrow (the far one a schisma more) less 2 and 5 stretches; Baroque Clavitone's A–E is a syntonic comma narrow less 2, its D♯–A♯ a schisma narrow less 4, its E–B one stretch wide; Stretched Helmholtz's four 3rds are a schisma narrow less 5, its tempered 5th a syntonic comma and a schisma narrow less 7 |
@@ -260,6 +265,29 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff` | **The Stretched Helmholtz zone.** The 3rds A3–C♯4, B3–D♯4, D4–F♯4, E4–G♯4 are each five octaves less eight 5ths plus five named stretches. If the octaves above F♯2 to C5 stretch by between 0 and two fifths of a schisma, each is within a schisma of pure, and the tempered 5th is a syntonic comma narrow to within a schisma below and nine fifths of a schisma above. On a uniform stretch the 3rd is closer to pure than on pure octaves exactly within that zone |
 | `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` | The same zone in inharmonicity coefficients: `0 < c < cHelmUp`, with `0.0003 < cHelmUp < 0.000302` and centre `0.00015 < cHelm < 0.000151`, about a ninth as wide as the Equal Pythagorean zone; and its per-note form for strings from F♯2 to C5 |
 | `monotone_interval` | With a stretch that never decreases up the keyboard, no interval narrows when moved up an octave |
+
+## Idealized receptors: what two tones do to one receptor (`Receptor.lean`)
+
+The articles make claims about hearing. This file gives some of them a mathematical space to be stated and proved in: the idealized receptive fields of Lindeberg and Friberg (*Idealized computational models for auditory receptive fields*, PLOS ONE 10(3), 2015), whose temporal part is a cascade of first-order integrators. The receptor here is the single stage, one complex exponential average of the signal, demodulated at the receptor's centre. It is the receptor of the [`recept`](https://github.com/alsosprachben/recept) programs. **These are theorems about the model, not about ears.** Whether hearing follows the model is an empirical question.
+
+A sensor is three or more receptors on one centre with different time constants. Its first-order lifecycle is the pair of first and second differences of their magnitudes across scale. With one tone on the centre and another off it, the lifecycle goes round once for each beat when the tone on the centre has more than half the amplitude of the other, a difference of 6 dB, and not at all when it has less. The switch does not depend on how far apart the tones are, on the scales, or on their number. The counting of turns is an argument on paper from the statements below, confirmed by running the programs; it is not formalized.
+
+| Definition or theorem | Statement |
+|---|---|
+| `response`, `held`, `magSq`, `mag`, `normSq_held` | A tone off the centre by `δ`, in a receptor of time constant `τ`, passes as `1 / (1 + i δ τ)`; the magnitude one receptor reads for a centred tone `b` and an off-centre tone `a` |
+| `magSq_eq`, `on_circle`, `centre_lt_radius_iff` | The squared magnitude at every scale is a fixed combination of one point, which runs round a circle of radius `2ab` about `(0, a²)` once for each beat. The origin is inside the circle exactly when `a < 2b` |
+| `scales_agree_iff`, `lifecycle_zero_iff` | **The factor of two.** Three receptors of different scales read the same magnitude at one instant only when the off-centre tone is exactly twice the centred one and the two are in cancellation. So the lifecycle vector is never zero otherwise |
+| `coinciding_partials`, `half_le_coinciding`, `coinciding_eq_half_iff` | With partials falling 6 dB per octave, the partials that coincide in the interval `(n+1)/n` are within a factor of two of each other, and exactly a factor of two only for the octave |
+| `common_period_iff` | **The root of an interval.** Two tones of frequencies `p g` and `q g`, with `p` and `q` free of common factors, repeat together at the frequency `g` and no faster: the lower note divided by `q` |
+| `root_lower_octaves_iff`, `three_not_pow_two`, `five_not_pow_two`, `pow_two_examples` | The root is the lower note, some octaves down, exactly when the denominator is a power of 2: for `3/2`, `5/4`, `9/8`, and not for `4/3`, `6/5`, `5/3` |
+| `superparticular_difference` | The two fundamentals of `(n+1)/n` differ by exactly the root |
+| `pair_periodic`, `distorted_pair_periodic`, `square_law`, `difference_is_root` | **Distortion makes the root physical.** The two tones repeat together at the root, and so does the pair after any distortion that acts instant by instant. A square-law distortion adds the difference tone at the full strength of the tones, and for `(n+1)/n` that tone is the root. Before the distortion nothing sounds at the root |
+| `fifth_partials_beat`, `beatless_fifth`, `beatless_fifth_wider` | On stiff strings, with the fundamentals of a 5th exactly `3/2` apart, the 3rd partial of the lower string and the 2nd of the upper differ by `15/2` times the coefficient times the lower frequency. The 5th that brings those partials together has its fundamentals `(3 + 12c) / (2 + 3c)` apart, wider than `3/2` |
+| `octave_of_octave`, `double_octave_off`, `triple_octave_off` | **A chain of stretched octaves aligns only one octave away.** Two octaves in a row, each tuned to the 2nd partial, leave the 4th partial of the lowest string above the fundamental two octaves up: by `18c − 9c²` times the frequency when the strings are alike, and by `24c₀ − 6c₁ − 9c₀c₁` when they are not, so it scatters with the strings. Three octaves away it is `216c − 54c² − 27c³` |
+| `fifth_chain_root` | **A chain of pure 5ths has only whole-number ratios.** Every note of a chain of 5ths, pure between fundamentals, is a whole-number harmonic of one root, the first note taken down by whole octaves |
+| `fifth_chain_error_bound` | If every link of a chain of 5ths is within `ε` of pure, two notes `d` links apart are within `d ε` of their exact ratio |
+| `fifth_chain_error`, `octave_error_hidden` | **The tuner's error.** In a chain of 5ths any two notes are off their exact ratio by the sum of the errors of the links between them, and by nothing else, so the error can be heard compounding. In a chain of stretched octaves, an error two octaves up leaves the note exactly where a perfect tuning would put it on a string of another stiffness, so it cannot be told from the strings |
+| `beats_periodic_iff` | Two beats together make a pattern that repeats exactly when their rates are commensurate |
 
 ## The cycle half of the Collatz conjecture, as circles of 5ths (`Collatz.lean`)
 
@@ -390,6 +418,33 @@ each got from the last by `P′ = P + 2Q` and `Q′ = P + Q`. These are the conv
 | `exists_sqrtTwoConv`, `twoNotes_closesI_iff_conv`, `twoNotes_closesOverI_iff_conv` | **There are no others.** Every `P/Q` with `P²` and `2 Q²` one apart is in the sequence, so these are the only evenly spaced circles of two notes that close |
 | `wholeTones_conv` | The cycle `5, 7` of `3n − 1` is the circle of `3/2`, closing over on the denominator of `7/5` |
 
+## Every cycle stays within one comma of its counted notes (`CollatzCounted.lean`)
+
+A cycle of `k` members comes down `m` octaves in all. Divide the octave into `k` equal steps. Each interval then counts as `m` steps up and each octave as `k` steps down, so every member has a counted note, found with no measuring. Every member of a cycle lies less than one comma from that note. So a cycle is a temperament of its own equal scale.
+
+Two exact facts give this. The pure note of position `i` is `i/k` of the comma from the counted note, because the equal scale spreads the comma evenly. The member is away from its pure note by the temperings of the intervals so far, one beat each, which all go the same way and together are exactly the comma. Equal temperament spreads the comma evenly over the intervals, and a cycle spreads the same comma by beats.
+
+The note of a counted position is always the remainder `i m mod k`, the note of the article's procedure. The octave is the quotient `⌊i m / k⌋` at every position exactly for the evenly spaced circle.
+
+A member is *on its counted note* when it is within half a step of it, and so nearer to it than to any other note. When the comma is under half a step, every member is on its counted note, with nothing to check. The cycle through 17 of `3n − 1` is not covered by that: its comma, the apotome, is about two thirds of a step of its octave of seven notes, and its pure stack is more than half a step off by the seventh note. Its members are checked one by one, and each is on its counted note.
+
+This is the classical cycle equation read one link at a time. It says nothing about whether other cycles exist.
+
+| Definition or theorem | Statement |
+|---|---|
+| `countedPos`, `counted`, `pureNote`, `height`, `commaI` | The counted position in steps; and the counted note, the pure note, the member and the comma, in octaves |
+| `countedPos_emod` | **The note is the remainder.** The counted position lies on the note `i m mod k` (`Coverage.note`), whatever the octaves |
+| `countedPos_eq_note_iff`, `follows_procedure_iff` | **The octave is the quotient exactly on the procedure.** Every counted position is that note in the first octave exactly when the links are those of the evenly spaced circle |
+| `pureNote_sub_counted`, `abs_pureNote_sub_counted` | The pure note is `i/k` of the comma from the counted note |
+| `ChainI.height_sub_pureNote`, `ChainI.commaI_eq_sum`, and the same for `ChainOverI` | The member is away from its pure note by the temperings so far, and all the temperings together are exactly the comma |
+| `ChainI.counted_bounds`, `ChainOverI.counted_bounds` | A member is above its counted note by less than `1 − i/k` of the comma, and below it by less than `i/k` of the comma; the two are exchanged for narrow intervals |
+| `ChainI.within_comma`, `ChainOverI.within_comma`, `Chain.within_comma`, `ChainM.within_comma` | **Every cycle stays within one comma of its counted notes**: for any interval, and so for the cycles of `3n + 1` and of `3n − 1` |
+| `OnCounted`, `onCounted_iff`, `onCounted_zero` | A member is on its counted note when it is within half a step of it, which is a comparison of whole numbers |
+| `mul_commaI_lt_one_iff`, `neg_mul_commaI_lt_one_iff`, `ChainI.onCounted`, `ChainOverI.onCounted` | **A comma under half a step keeps every member on its counted note.** The condition is that the comma stacked `2k` times is less than an octave |
+| `fourths_onCounted`, `tone_onCounted` | `1, 4, 2` and `5, 7` are covered by that: the 4th is under half an octave, and the whole tone is under a quarter of one |
+| `fifth_onCounted` | The cycle `1` of `3n − 1` is not covered: its comma, the 5th, is not under half an octave. Its one member is on its counted note, as a first member always is |
+| `apotome_chain`, `apotome_countedPos`, `apotome_comma`, `apotome_pure_off`, `apotome_onCounted` | The cycle through 17 is counted on steps `0, 4, 8, 12, 9, 13, 17`. Its comma is over half a step, and its pure stack is more than half a step off by the seventh note. Every member is on its counted note |
+
 ## Longer checks, by compiled evaluation (`CollatzNative.lean`)
 
 The kernel reaches about a hundred thousand starts. This file makes the two longer checks that the 15601 circle needs, by compiled evaluation (`native_decide`). **Each check adds one axiom of its own**, which `#print axioms` lists by name: a theorem that uses it trusts the Lean compiler and runtime, not the kernel alone. The file is therefore not imported by `TuningLean.lean` and is not part of the default build; build it with `lake build TuningLean.CollatzNative` (about five minutes).
@@ -405,6 +460,9 @@ The kernel reaches about a hundred thousand starts. This file makes the two long
 
 * The psychoacoustic claims of the articles, such as the ease of converging on consonance
   by ear, and the effect of the order of a tuning sequence on compounding error.
+  `Receptor.lean` states some claims about beats, levels and roots inside a model of the
+  receptor and proves them there. That hearing follows the model is not proved, and the
+  count of the lifecycle's turns for each beat is argued on paper, not formalized.
 * Whether particular pianos' inharmonicity coefficients lie in the Goldilocks zone, or in
   the Stretched Helmholtz zone, which is an empirical question.
 * The running-time claims for the streamed logarithm table.

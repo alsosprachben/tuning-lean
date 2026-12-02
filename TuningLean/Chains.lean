@@ -18,6 +18,10 @@ connecting interval of `b` keys.
   residue mod `gcd a b`, so chains that share a factor never connect: they span the
   keyboard exactly when coprime. Major thirds (4 keys) and octaves (12) split the keyboard
   into the four augmented triads (`thirds_mod`).
+* `within_three_octaves`, `semitone_needs_three`: the step between any two keys is some
+  number of fifths and at most three octaves, and a semitone needs all three. So when the
+  fifths carry the tuning along their chains, no two keys are more than three octaves apart
+  in it. That such a path stays on a given keyboard is not proved here.
 * `octave_const`, `octave_sum`: with pure chain intervals (every `a`-step of size `φ`),
   each connecting `b`-step has one size per chain, wherever it is played on the keyboard,
   and the `a` sizes add up to exactly `b φ`.
@@ -182,6 +186,30 @@ theorem thirds_mod {L x y : ℕ} (h : Conn 4 12 L x y) : x % 4 = y % 4 := by
 /-- On a piano, thirds and octaves never connect neighbouring keys. -/
 theorem thirds_not_connected_88 : ¬ Conn 4 12 88 0 1 :=
   not_connected (by norm_num)
+
+/-! ## How many octaves lie between two keys -/
+
+/-- **Any two keys are joined by 5ths and at most three octaves.** The step between any two
+keys is some number of 5ths and at most three octaves, up or down. So when the 5ths carry
+the tuning along their chains, no two keys are more than three octaves apart in it, however
+far apart they are on the keyboard. -/
+theorem within_three_octaves (d : ℤ) : ∃ t k : ℤ, -3 ≤ t ∧ t ≤ 3 ∧ d = 12 * t + 7 * k := by
+  have h : d % 7 = 0 ∨ d % 7 = 1 ∨ d % 7 = 2 ∨ d % 7 = 3 ∨ d % 7 = 4 ∨ d % 7 = 5 ∨
+      d % 7 = 6 := by omega
+  rcases h with h | h | h | h | h | h | h
+  · exact ⟨0, d / 7, by omega⟩
+  · exact ⟨3, (d - 36) / 7, by omega⟩
+  · exact ⟨-1, (d + 12) / 7, by omega⟩
+  · exact ⟨2, (d - 24) / 7, by omega⟩
+  · exact ⟨-2, (d + 24) / 7, by omega⟩
+  · exact ⟨1, (d - 12) / 7, by omega⟩
+  · exact ⟨-3, (d + 36) / 7, by omega⟩
+
+/-- Three are needed: a semitone is three octaves less five 5ths, and cannot be made with
+fewer octaves. -/
+theorem semitone_needs_three : ¬ ∃ t k : ℤ, -2 ≤ t ∧ t ≤ 2 ∧ (1 : ℤ) = 12 * t + 7 * k := by
+  rintro ⟨t, k, h1, h2, h3⟩
+  omega
 
 /-! ## Tuning with pure chain intervals -/
 

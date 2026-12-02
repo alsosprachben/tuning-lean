@@ -39,6 +39,13 @@ by key number), and `stretch p n` is the stretch of the octave above key `n`.
 
 * `interval_up_octave`: an interval moved up an octave changes by the difference of the
   stretches at its two ends.
+* `sloped_interval`: with a stretch that rises steadily by `g` for each key, an interval
+  of `w` keys widens by exactly `w g` for each octave it is moved up.
+* `dev`, `dev_octave`, `dev_octaves`, `dev_mono`, `dev_range`, `dev_bend`, `dev_bends_up`,
+  `dev_bends_down`, `dev_fifth`: the Railsback curve. How far a tuning stands above equal
+  temperament along one note name is the running sum of the stretches. It rises all the way
+  when every octave is stretched, bends upward where the stretch grows going up and downward
+  where it grows going down, and a chain of 5ths of one size is a straight line.
 * `FifthRoute`, `FourthRoute`, `OctavesRoute`: the three routes as tuned on the keyboard.
   Each gap is its pure-octave size plus the stretches of the *particular* octaves the route
   crosses (`near_gap`, `far_gap`): the share of level 1 is the count of those octaves.
@@ -531,6 +538,106 @@ theorem interval_register_bound {p : ℤ → ℝ} {a b : ℝ} {lo hi : ℤ} (hb 
         rw [abs_sub_le_iff]
         constructor <;> linarith
     _ = m * (b - a) := by simp; ring
+
+/-- **A steady slope skews exactly.** If the stretch rises by `g` for each key up the
+keyboard, an interval of `w` keys widens by exactly `w g` for each octave it is moved up.
+So the skew is systematic, and it grows with the width of the interval: a 5th skews
+`7/4` as fast as a major 3rd. -/
+theorem sloped_interval {p : ℤ → ℝ} {s g : ℝ} (h : ∀ n : ℤ, stretch p n = s + g * n)
+    (n w : ℤ) (m : ℕ) :
+    p (n + 12 * m + w) - p (n + 12 * m) = p (n + w) - p n + m * (w * g) := by
+  have hsum : ∀ i ∈ range m, stretch p (n + w + 12 * i) - stretch p (n + 12 * i) = w * g := by
+    intro i _
+    rw [h, h]
+    push_cast
+    ring
+  rw [interval_up_octaves, Finset.sum_congr rfl hsum, Finset.sum_const, Finset.card_range,
+    nsmul_eq_mul]
+
+/-! ## The Railsback curve
+
+Railsback measured how far tuned pianos stand from equal temperament across the keyboard:
+flat in the bass, sharp in the treble, in the shape of an S. These statements give that
+shape from the stretches alone, for any tuning on any strings. -/
+
+/-- How far a tuning stands above equal temperament at key `n`, in octaves. Equal
+temperament puts key `n` at `n / 12`. -/
+noncomputable def dev (p : ℤ → ℝ) (n : ℤ) : ℝ := p n - n / 12
+
+/-- **Each octave up adds its own stretch.** -/
+theorem dev_octave (p : ℤ → ℝ) (n : ℤ) : dev p (n + 12) - dev p n = stretch p n := by
+  unfold dev stretch
+  push_cast
+  ring
+
+/-- **The Railsback curve is the running sum of the stretches.** Along one note name, the
+tuning stands above equal temperament by what it did at the start, plus the stretch of
+every octave between. -/
+theorem dev_octaves (p : ℤ → ℝ) (n : ℤ) (m : ℕ) :
+    dev p (n + 12 * m) = dev p n + ∑ i ∈ range m, stretch p (n + 12 * i) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ, ← add_assoc, ← ih]
+    have h := dev_octave p (n + 12 * m)
+    rw [show n + 12 * ((m + 1 : ℕ) : ℤ) = n + 12 * m + 12 by push_cast; ring]
+    linarith
+
+/-- **It rises all the way up when every octave is stretched**: flat in the bass and sharp
+in the treble, against any key between. -/
+theorem dev_mono {p : ℤ → ℝ} (h : ∀ k, 0 ≤ stretch p k) (n : ℤ) (m : ℕ) :
+    dev p n ≤ dev p (n + 12 * m) := by
+  rw [dev_octaves]
+  have h0 : 0 ≤ ∑ i ∈ range m, stretch p (n + 12 * i) := Finset.sum_nonneg fun i _ => h _
+  linarith
+
+/-- **The bend of the curve is the change of the stretch** from one octave to the next. -/
+theorem dev_bend (p : ℤ → ℝ) (n : ℤ) :
+    dev p (n + 24) - 2 * dev p (n + 12) + dev p n = stretch p (n + 12) - stretch p n := by
+  have h1 := dev_octave p n
+  have h2 := dev_octave p (n + 12)
+  rw [show n + 12 + 12 = n + 24 by ring] at h2
+  linarith
+
+/-- So the curve bends upward wherever the stretch grows going up, as in the treble. -/
+theorem dev_bends_up {p : ℤ → ℝ} {n : ℤ} (h : stretch p n ≤ stretch p (n + 12)) :
+    2 * dev p (n + 12) ≤ dev p (n + 24) + dev p n := by
+  have := dev_bend p n
+  linarith
+
+/-- And it bends downward wherever the stretch grows going down, as in the bass. With
+strings stiffest at the two ends of the keyboard, that is the S of Railsback's curve. -/
+theorem dev_bends_down {p : ℤ → ℝ} {n : ℤ} (h : stretch p (n + 12) ≤ stretch p n) :
+    dev p (n + 24) + dev p n ≤ 2 * dev p (n + 12) := by
+  have := dev_bend p n
+  linarith
+
+/-- **A chain of 5ths of one size is a straight line against equal temperament.** Each 5th
+of size `φ` adds the same `φ - 7/12`, wherever it is on the keyboard and whatever the
+strings. -/
+theorem dev_fifth {p : ℤ → ℝ} {φ : ℝ} {n : ℤ} (h : p (n + 7) - p n = φ) :
+    dev p (n + 7) - dev p n = φ - 7 / 12 := by
+  unfold dev
+  push_cast
+  linarith
+
+/-- **Within a range, the curve rises between two limits.** If the octaves above keys `lo`
+through `hi` each stretch by between `a` and `b`, the tuning rises above equal temperament
+by between `m a` and `m b` over `m` of those octaves. Nothing is assumed about the shape of
+the stretch inside the range, or about any other octave. -/
+theorem dev_range {p : ℤ → ℝ} {a b : ℝ} {lo hi : ℤ} (hb : InRange p a b lo hi) {n : ℤ}
+    (m : ℕ) (hn : lo ≤ n) (hm : n + 12 * m ≤ hi + 12) :
+    m * a ≤ dev p (n + 12 * m) - dev p n ∧ dev p (n + 12 * m) - dev p n ≤ m * b := by
+  rw [dev_octaves, add_sub_cancel_left]
+  constructor
+  · calc (m : ℝ) * a = ∑ _i ∈ range m, a := by simp
+      _ ≤ ∑ i ∈ range m, stretch p (n + 12 * i) :=
+        Finset.sum_le_sum fun i hi =>
+          (hb (n + 12 * i) (by omega) (by have := Finset.mem_range.1 hi; omega)).1
+  · calc ∑ i ∈ range m, stretch p (n + 12 * i) ≤ ∑ _i ∈ range m, b :=
+        Finset.sum_le_sum fun i hi =>
+          (hb (n + 12 * i) (by omega) (by have := Finset.mem_range.1 hi; omega)).2
+      _ = m * b := by simp
 
 /-! ## The three routes on the keyboard
 

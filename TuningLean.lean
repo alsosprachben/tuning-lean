@@ -20,3 +20,5 @@ import TuningLean.CollatzAnyInterval
 import TuningLean.Coverage
 import TuningLean.CollatzCoverage
 import TuningLean.CollatzTwoNotes
+import TuningLean.CollatzCounted
+import TuningLean.Receptor
