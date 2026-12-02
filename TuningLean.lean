@@ -15,3 +15,8 @@ import TuningLean.Routes
 import TuningLean.Collatz
 import TuningLean.CollatzMirror
 import TuningLean.CollatzEven
+import TuningLean.CollatzEvenCloses
+import TuningLean.CollatzAnyInterval
+import TuningLean.Coverage
+import TuningLean.CollatzCoverage
+import TuningLean.CollatzTwoNotes

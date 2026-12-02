@@ -263,7 +263,7 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 
 ## The cycle half of the Collatz conjecture, as circles of 5ths (`Collatz.lean`)
 
-The article section for this file and the three after it is *Circles of 5ths and The Collatz Conjecture*, in [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
+The article section for this file, `CollatzMirror.lean`, `CollatzEven.lean` and `CollatzNative.lean` is *Circles of 5ths and The Collatz Conjecture*, in [Equal Pythagorean Temperament](https://spatiotemporal.io/clavitone.html#equalpythagoreantemperament).
 
 The Collatz step halves an even number and sends an odd `n` to `3n + 1`. Its conjecture has two halves: no orbit grows for ever, and `1, 4, 2` is the only cycle. This file states the second half in this project's terms, and proves that statement equivalent to the usual one. **The conjecture is stated, not proved.** It is proved for circles of fewer than 971 links, which is a bound of the known kind.
 
@@ -315,6 +315,81 @@ Among the circles of `k` links over `m` octaves, the *evenly spaced* one gives n
 | `Chain.beat_le`, `ChainM.beat_le`, `Chain.exists_lt`, `ChainM.exists_lt` | So if no member is below `B`, then `B` times the beat number is at most that sum; and a cycle has a member below any `U` whose product with the beat number exceeds it |
 | `circle_12_member`, `circle_306_member`, `circle_665_member` | A circle of twelve 5ths over seven octaves that closed over would have a member below 220; a circle of 306 over 179 that closes has one below 72,059; a circle of 665 over 389 that closes over has one below 3,664,766 |
 
+## The evenly spaced circle closes only for the 4th, the 5th and the whole tone (`CollatzEvenCloses.lean`)
+
+For one circle of each size, the question of divisibility can be settled outright, with no checking of starts: the evenly spaced circle, which is the circle that comma space generates. When `k` and `m` have no common factor, it can be started at another of its links so that it is the same circle with a single note an octave higher. Both starts belong to the same cycle, so a beat number that divides one sum of notes divides the other, and so their difference, which is one note: a power of 3 times a power of 2. A beat number has no factor 2 or 3. So it is 1.
+
+This holds for every `k` and `m`, so for every circle of comma space. It is one circle of each size among very many, and does not settle either conjecture. For `3n + 1` it appears to be the theorem of K. Knight, "Collatz high cycles do not exist", Discrete Mathematics 349 (2026), which we know only from its abstract and from citations.
+
+| Theorem | Statement |
+|---|---|
+| `two_pow_eq_three_pow_succ`, `three_pow_eq_two_pow_succ`, `gersonides` | **Gersonides (1343).** Two numbers of the form `2^a 3^b` differ by one only for 1 and 2, 2 and 3, 3 and 4, 8 and 9: as intervals, the octave, the 5th, the 4th and the whole tone |
+| `noteSum_add`, `beat_add` | **The two-step rule.** When two circles are joined, the sum of the notes and the beat number of the whole both follow the same rule from the parts: `3^d` times the first plus `2^(lift)` times the second |
+| `noteSum_period`, `Closes.of_period`, `Closes.period`, `ClosesOver.of_period`, `ClosesOver.period` | A circle gone round several times closes exactly when it closes gone round once, and on the same number |
+| `exists_shift_index`, `lift_rot_evenLinks`, `evenSum_shift`, `exists_rot_evenLinks` | **Started at the right link, the evenly spaced circle is itself with one note an octave higher** |
+| `evenLinks_closes_coprime`, `evenLinks_closesOver_coprime` | So an evenly spaced circle that closes, or closes over, has beat number 1 |
+| `evenLinks_closes`, `evenLinks_closes_iff`, `circleConjecture_even` | **An evenly spaced circle closes exactly when it is the circle of 4ths, and then on 1.** So the circle conjecture holds for every evenly spaced circle |
+| `evenLinks_closesOver`, `evenLinks_closesOver_iff`, `mirrorConjecture_even` | **An evenly spaced circle closes over exactly when it is the circle of 5ths, on 1, or the circle of whole tones, on 5.** So the mirror conjecture holds for every evenly spaced circle |
+
+## Any interval: the evenly spaced circle closes exactly when its comma is superparticular (`CollatzAnyInterval.lean`)
+
+The same holds for a circle of any interval `p/q` against the octave, with `p` odd and `p`, `q` free of common factors. Link `j` leads from a member `x` to the next member `x'` with `2^(a j) q x' = p x + 1`: the `q`th harmonic of the next member, raised `a j` octaves, is one beat above the `p`th harmonic of this one. The two sides of the comma are `2^m q^k` and `p^k`. With `k` and `m` free of common factors, the evenly spaced circle closes by beats exactly when those two sides differ by one, which is when the comma is superparticular, `(n + 1) / n`.
+
+| Definition or theorem | Statement |
+|---|---|
+| `noteSumI`, `ClosesI`, `ClosesOverI`, `ChainI`, `ChainOverI`, `ChainI.closes`, `ChainOverI.closes` | A circle of `k` intervals `p/q`, each one beat wide or each one beat narrow, and the chain of whole-number members that closes it |
+| `closesI_three_one`, `closesOverI_three_one` | With `p = 3` and `q = 1` it is the circle of `Collatz.lean` |
+| `evenSumI_step`, `evenSumI_add_mul`, `evenSumI_one`, `common_factor_eq_one`, `beatI_eq_one` | The mechanism, by a shorter route: one link on, the sum of the notes is multiplied by `p/q` and gains a multiple of the beat number; a `k`th of a step along raises a single note an octave; so a common factor of the beat number and the sum divides one note, and is 1 |
+| `beatI_coprime`, `evenSumI_coprime` | **Coprime counts give a coprime sum and difference.** When `k` and `m` have no common factor, the sum of the notes and the difference between the two sides of the comma have no common factor. Closing needs the difference to divide the sum, so the two results below follow |
+| `evenLinks_closesI_iff`, `ChainI.even_superparticular` | **The evenly spaced circle closes exactly when `2^m q^k = p^k + 1`**, and then on the sum of its notes |
+| `evenLinks_closesOverI_iff`, `ChainOverI.even_superparticular` | **It closes over exactly when `p^k = 2^m q^k + 1`**, and then on the sum of its notes |
+| `tritones_close`, `tritones_closeOver`, `third_closeOver` | Two tritones `7/5`, each one beat wide, make an octave on the members 12 and 17 (comma `50/49`); two tritones `17/12`, each one beat narrow, on 29 and 41 (comma `289/288`); the major third `5/4`, one beat narrow, on 1 |
+| `tritave_example` | **Only the octave.** With another period `P` the raised note differs by `P − 1` times itself, and the beat number need only divide `P − 1`: with 5 against 3, the members 4 and 7 form a cycle whose beat number is 2 |
+
+## Circle coverage: the notes a circle reaches (`Coverage.lean`)
+
+The article stacks an interval of `n` steps in an octave of `N` notes. After `i` intervals the octaves and the note are the quotient and the remainder of `i n` by `N`, so the note is counted and not measured. The article's *Circle Coverage* says how many of the `N` notes the circle reaches: the denominator of `n / N` in lowest terms, which is `N / gcd N n`. This is the classical fact that `n` has order `N / gcd N n` in the whole numbers modulo `N`.
+
+| Definition or theorem | Statement |
+|---|---|
+| `note`, `octave_add_note` | The note reached by `i` intervals is `i n mod N`; with the octaves `⌊i n / N⌋` it is one division, `N (octaves) + (note) = i n` |
+| `reached_iff` | The notes reached are the multiples of `gcd N n` below `N` |
+| `coverage` | **Circle coverage.** The circle reaches `N / gcd N n` of the notes |
+| `covers_iff_coprime` | **It reaches every note exactly when `n` and `N` have no common factor** |
+| `note_add_period`, `note_injective` | After `N / gcd N n` intervals the circle repeats, and before that no note is reached twice |
+| `coverage_twelve` | The circles of the article's table, in an octave of 12 notes: the octave reaches 1 note, the 5th and the 4th all 12, the major third 3, the minor third 4, the whole tone 6, the semitone all 12 |
+
+## Circle coverage: the common factor of the sum and the difference (`CollatzCoverage.lean`)
+
+The links `K` and the octaves `M` are the two counts of a circle. When they have no common factor, the circle reaches each of its `K` notes once. When they share a factor `g`, it reaches `K / g` notes and goes round them `g` times: this is the circle coverage of `Coverage.lean`. The same `g` governs closing. Write `K = g k` and `M = g m`, with `k` and `m` free of common factors. For the evenly spaced circle of any interval, the greatest common factor of the sum of the notes and the difference between the two sides of the comma is the whole difference divided by the difference of once round. With `g = 1` that is 1. So a circle of any size closes exactly when the two sides of the comma of once round differ by one.
+
+| Definition or theorem | Statement |
+|---|---|
+| `lift_evenLinks_add_note` | After `i` links of the evenly spaced circle, the octaves and the note are the quotient and the remainder of `i m` by `k` |
+| `noteSumI_add` | The notes of two circles joined, for any interval: the first circle's notes times `p^d`, plus the second circle's notes times `q^j` and the octaves of the first |
+| `rounds`, `rounds_mul_sub`, `noteSumI_rounds`, `evenSumI_mul_left` | **Round `d` times.** The sum of the notes and the difference both grow by the same factor, `A^(d−1) + A^(d−2) B + … + B^(d−1)`, where `A` and `B` are the two sides of the comma of once round |
+| `evenSumI_gcd`, `evenSumI_gcd_beat` | **Circle coverage.** The greatest common factor of the sum of the notes and the difference, times the difference of once round, is the difference of the whole circle |
+| `ClosesI.of_period`, `ClosesI.period`, `ClosesOverI.of_period`, `ClosesOverI.period` | A circle of any interval, with any links that repeat, closes when gone round several times exactly when it closes gone round once, and on the same number |
+| `evenLinks_closesI_all`, `evenLinks_closesOverI_all` | **Any size.** The evenly spaced circle of `g k` links over `g m` octaves closes, or closes over, exactly when the two sides of the comma of once round differ by one, and then on the sum of the notes of once round |
+| `evenLinks_closesI_gcd`, `evenLinks_closesOverI_gcd` | The same for any links `K` and octaves `M`, with `g` their greatest common factor |
+| `coverage_example` | The circle of 5ths of `3n − 1` gone round twice: the sum of the notes is 5, the difference `9 − 4` is 5, and their common factor is 5, because the difference of once round is 1 |
+
+## Circles of two notes: the convergents of √2 (`CollatzTwoNotes.lean`)
+
+Which intervals have an evenly spaced circle that closes? With one note, they are the intervals one beat from a whole number of octaves, `p = 2^m q ± 1`. With two notes, the octave is halved and the interval is counted as a tritone. For the interval `P/Q` the two sides of the comma are `2 Q²` and `P²`, and they differ by one exactly for
+
+`1/1, 3/2, 7/5, 17/12, 41/29, 99/70, …`
+
+each got from the last by `P′ = P + 2Q` and `Q′ = P + Q`. These are the convergents of the continued fraction of `√2`. That name is the classical one and is not proved here. What is proved is that these are all the solutions, and that the circle of each closes on the two numbers of the next. The second, `3/2`, is the 5th counted as half an octave, and its circle is the cycle `5, 7` of `3n − 1`. So that cycle is the first of a family that never ends.
+
+| Definition or theorem | Statement |
+|---|---|
+| `evenSumI_two`, `twoNotes_closesI_iff`, `twoNotes_closesOverI_iff` | The evenly spaced circle of two links of `p/q` over `2a + 1` octaves closes exactly when `p² + 1 = 2 Q²`, and closes over exactly when `p² = 2 Q² + 1`, with `Q = 2^a q`; in both cases on `p + Q` |
+| `sqrtTwoConv`, `sqrtTwoConv_first`, `sqrtTwoConv_pell` | The sequence `1/1, 3/2, 7/5, 17/12, 41/29, 99/70, …`. The two sides of the comma differ by one, the octaves above for `1/1, 7/5, 41/29, …` and the intervals above for `3/2, 17/12, 99/70, …` |
+| `sqrtTwoConv_links`, `sqrtTwoConv_linksOver`, `sqrtTwoConv_closes`, `sqrtTwoConv_closesOver` | **Each closes on the next.** From the member `Q′`, one tritone `P/Q` tempered by one beat reaches `P′`, and a second, lowered an octave, returns to `Q′`: `7/5` closes on 12 and 17, and `17/12` on 29 and 41 |
+| `exists_sqrtTwoConv`, `twoNotes_closesI_iff_conv`, `twoNotes_closesOverI_iff_conv` | **There are no others.** Every `P/Q` with `P²` and `2 Q²` one apart is in the sequence, so these are the only evenly spaced circles of two notes that close |
+| `wholeTones_conv` | The cycle `5, 7` of `3n − 1` is the circle of `3/2`, closing over on the denominator of `7/5` |
+
 ## Longer checks, by compiled evaluation (`CollatzNative.lean`)
 
 The kernel reaches about a hundred thousand starts. This file makes the two longer checks that the 15601 circle needs, by compiled evaluation (`native_decide`). **Each check adds one axiom of its own**, which `#print axioms` lists by name: a theorem that uses it trusts the Lean compiler and runtime, not the kernel alone. The file is therefore not imported by `TuningLean.lean` and is not part of the default build; build it with `lake build TuningLean.CollatzNative` (about five minutes).
@@ -341,6 +416,16 @@ The kernel reaches about a hundred thousand starts. This file makes the two long
   `CollatzMirror.lean` state the cycle halves, prove the statements equivalent to the usual
   ones, and prove them only for circles of fewer than 971 and 665 links on the standard
   axioms, and fewer than 15,601 with the compiled checks of `CollatzNative.lean`.
+  `CollatzEvenCloses.lean` proves them for the evenly spaced circle of every size, which is
+  one circle of each size.
+* For an interval other than the 5th: that a circle which closes has a chain of
+  whole-number members, and which circles of three or more notes have a comma whose two
+  sides differ by one. A search of circles of 3 to 8 notes finds none. For the harmonics
+  `p/1` that is elementary and not yet formalized. For other intervals a proof would rest
+  on theorems about Fermat-type equations, such as Ribet's (1997), which Mathlib does not
+  have, and we have not checked that those theorems cover every case.
+* That the sequence of `CollatzTwoNotes.lean` is the continued fraction of `√2` in Mathlib's
+  sense. The file proves the rule that generates it and that it holds every solution.
 * That the evenly spaced circle is the best possible bound of its kind (that its own lowest
   start attains it), and the bounds for whole ranges of circles that would follow from it.
 
