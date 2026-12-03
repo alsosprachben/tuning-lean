@@ -40,6 +40,16 @@ The script also scores skew: every tuned link is given an independent error, and
 variances add along the tuning sequence between two notes of a stack. In chains of pure
 5ths the octaves cannot all be matched, since the seven kinds of octave share the comma
 (`Routes.stretch_sum_fifths`, `Routes.wolf_octave`).
+
+The trade between the two scores is the comma itself. In any tuning the twelve 5ths on twelve
+neighbouring keys and the seven octaves on the lowest seven of them share it
+(`Routes.comma_shared`), and tunings with the same octaves differ only in which 5ths the
+stretch comes off (`Routes.fifths_of_octaves`). The clavitone procedures are stretch versions
+of their circles, which put the stretch on their gap 5ths (`Routes.fourth_route`,
+`HybridMean.stretch_gaps`, `Routes.Chained.gap`), where a tuning set inside one octave
+scatters it over seven 5ths (`Routes.in_octave_chain`). The script scores them beside
+historical colored tunings set that way: quarter-comma meantone and Pythagorean tuning with
+their wolves, Kirnberger I and III, Werckmeister III and Vallotti.
 -/
 
 open Real

@@ -228,6 +228,51 @@ Which key a hybrid circle serves, and what the bridge size chooses. A major chor
 | `third_gt` | For a valid bridge no third is half a syntonic comma narrower than pure, so the one-sided count is two-sided |
 | `step_fifth`, `step_fifth_shortfall` | Moving the key up a fifth retunes exactly two notes: the old starting note rises by the far gap's shortfall and the note at position 6 by the near gap's; in general each note moves by the shortfall of the fifth just below it |
 
+## The comma triangle (`Triangle.lean`)
+
+In the hybrid circle the Pythagorean comma has three bearers: the seven octaves, the gap 5th B–F♯, and the gap 5th F–C. Their shares always add up to the comma, so the circles with no octave narrower than pure and no 5th wider than pure form a triangle, and a circle's three shares are its place in it. The corner where the octaves take everything is Equal Pythagorean Temperament. The side opposite is the side of pure octaves, from Stretched Helmholtz to the same circle a tritone away, with Baroque Clavitone a schisma from the first end and Romantic Meantone half a schisma from the middle.
+
+| Theorem | Statement |
+|---|---|
+| `shares_sum` | The octaves' share `7(o − 1)` and the two gaps' shares add up to the Pythagorean comma, whatever the octave and the bridge |
+| `shares_nonneg_iff` | No share is negative exactly when no octave is narrower than pure and no 5th is wider than pure: the triangle |
+| `shares_unique` | Every division of the comma into three shares is that of exactly one octave and bridge |
+| `corner_oct`, `corner_one`, `corner_two`, `corner_two_mirror` | The three corners, each with the whole comma in one share: the octave `12P/7` with the bridge `4P/7`; pure octaves with the schismatic bridge (Stretched Helmholtz); pure octaves with the Pythagorean bridge, which is the second a tritone away |
+| `barycentric` | Every circle is the three corners weighed by its three shares, in both its octave and its bridge |
+| `mirror_shares` | A tritone away, the two gap 5ths change places |
+| `apexO_eq`, `no_color_iff`, `thirds_alike_iff` | The corner of the octaves has the Equal Pythagorean octave `2s`. It is the one circle whose twelve 5ths are all pure, and the one whose twelve 3rds are all alike |
+| `thirds_of_shares` | The four 3rds inside a chain are Pythagorean less two octave stretches, and the four that cross a gap are narrower than those by exactly that gap's share |
+| `baroque_shares`, `meantone_shares` | On the side of pure octaves, Baroque Clavitone's gaps take a syntonic comma and a schisma, and Romantic Meantone's half a syntonic comma, and half a syntonic comma and a schisma |
+| `meantone_halfway`, `middle_iff` | Romantic Meantone is exactly halfway from Baroque Clavitone to the second corner. The middle of the side, where the gaps take alike, is half a schisma below the mean 3rd |
+| `eight_good_iff_shares` | With pure octaves, eight 3rds lie within half a syntonic comma of pure exactly when each gap 5th takes at least half a syntonic comma |
+| `helmholtz_side`, `helmholtz_apex` | Stretched Helmholtz, on any octave, is the side from the first corner to the corner of the octaves, and at the Equal Pythagorean octave it is Equal Pythagorean |
+| `stretch_shares` | With the bridge held and the octaves stretched, of every seven parts the octaves take, two come off the first gap and five off the second |
+| `not_collinear` | No line in the plane of octave and bridge passes through Baroque Clavitone, Romantic Meantone and Equal Pythagorean |
+
+The octave here is one size for the whole keyboard. A tuning sequence across a piano spreads its octave stretches by its own route (`Routes.lean`), and `TriangleRoutes.lean` places the three sequences.
+
+## The amount of color, and how it is spread (`Color.lean`)
+
+`Triangle.lean` gives a circle its place. This file gives the amount of its color and counts the keys the color is spread over. The amount is the contrast: how much wider the widest of the twelve major 3rds is than the narrowest. The twelve 3rds always average a third of the octave (`thirds_sum`), so color is only ever a difference between keys. In the triangle the contrast is the larger of the two gap 5ths' shares. So Equal Pythagorean has none, Baroque Clavitone has the most that leaves no 3rd narrower than pure, and Romantic Meantone, with pure octaves, is within half a schisma of the least. Romantic Meantone's color is the most spread: eight good 3rds, the most a circle can have with no 5th wider than pure, and it is one side of the small region of circles that have eight. The pure 3rd here is 5/4, as on strings with no inharmonicity.
+
+| Theorem | Statement |
+|---|---|
+| `circle_shares` | In any closed circle of twelve 5ths, the seven octave stretches and how far each 5th is narrow of pure add up to the Pythagorean comma: thirteen shares |
+| `third_of_fifths` | A major 3rd is narrower than Pythagorean by the shares of the four 5ths it spans and two sevenths of the octaves' share |
+| `two_chains_iff` | A closed circle has its ten chain 5ths pure exactly when it is a hybrid circle, so the triangle is one face of all the circles |
+| `contrast_le_pyth`, `contrast_le_synt` | With pure octaves and no 5th wider than pure, no circle has more contrast than the Pythagorean comma. With no 3rd narrower than pure as well, none has more than the syntonic comma |
+| `contrast_eq` | **In the triangle, the contrast is the larger of the two gap 5ths' shares** |
+| `contrast_eq_zero_iff` | No contrast exactly at the corner of the octaves, Equal Pythagorean |
+| `contrast_eq_pyth_iff` | The whole Pythagorean comma of contrast exactly at the two corners of pure octaves |
+| `contrast_eq_synt_iff` | **The most color with no 3rd narrower than pure is Baroque Clavitone's.** In the triangle, with no 3rd narrower than pure, the contrast is a syntonic comma exactly at Baroque Clavitone's circle and the same circle a tritone away |
+| `contrast_ge_half`, `contrast_eq_half_iff`, `base_least_iff` | The contrast is at least half of what the octaves leave of the comma, and exactly half where the two gaps take alike. With pure octaves that is the middle of the side, half a schisma below the mean 3rd |
+| `contrast_apex`, `contrast_meantone`, `contrast_baroque`, `contrast_helmholtz`, `color_order` | Equal Pythagorean 0; Romantic Meantone half a syntonic comma and a schisma (12.71 cents), half a schisma more than the least of the side; Baroque Clavitone a syntonic comma (21.51); Stretched Helmholtz with pure octaves a Pythagorean comma (23.46). Each is less than the next |
+| `good_thirds_bound_stretched`, `at_most_eight_stretched`, `at_most_four_stretched` | In any circle with no 5th wider than pure, on any octave no narrower than pure, at most eight 3rds lie within half a syntonic comma of pure, and at most four are pure. These are `at_most_eight` and `at_most_four` without the pure octaves |
+| `good_count_shares` | In a hybrid circle with no 5th wider than pure, the 3rds within half a syntonic comma of pure are the four across each gap whose share, with two sevenths of the octaves' share, is at least half a syntonic comma. The four inside a chain are never among them |
+| `eight_good_region`, `eight_good_octave` | So the circles with eight good 3rds are a small triangle within the triangle, and none has an octave more than a third of a schisma wide (0.65 cents) |
+| `meantone_eight_iff`, `eight_good_top`, `meantone_balanced_iff` | **Romantic Meantone is a side of that region.** With its octaves all stretched alike it keeps its eight good 3rds up to a third of a schisma, where its two gaps take alike, and it is the only circle with eight at that octave |
+| `meantone_helmholtz` | Stretched further, to a fifth of half a syntonic comma and a schisma per octave (2.54 cents), Romantic Meantone is Stretched Helmholtz |
+
 ## Routes between the chains, and the octave stretch (`Routes.lean`)
 
 Two chains of rational fifths can be joined by more than one route. A rational 4th is a 5th less a *pure* octave, so on stretched octaves the routes part. The file works up in levels: pure octaves, one stretched octave, each octave its own stretch, and properties of the stretch.
@@ -256,6 +301,7 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `dev`, `dev_octave`, `dev_octaves`, `dev_mono` | **The Railsback curve is the running sum of the stretches.** How far a tuning stands above equal temperament along one note name is what it did at the start plus the stretch of every octave between, so it rises all the way up when every octave is stretched |
 | `dev_bend`, `dev_bends_up`, `dev_bends_down`, `dev_fifth` | The bend of the curve is the change of the stretch from one octave to the next: upward where the stretch grows going up, downward where it grows going down, which is the S for strings stiffest at both ends. A chain of 5ths of one size is a straight line against equal temperament |
 | `sloped_interval` | **A steady slope skews exactly.** If the stretch rises by `g` for each key, an interval of `w` keys widens by exactly `w g` for each octave it is moved up, so a 5th skews 7/4 as fast as a major 3rd |
+| `twelve_fifths`, `comma_shared`, `fifths_of_octaves` | **The 5ths and the octaves share the comma**, in any tuning. The twelve 5ths on twelve neighbouring keys add up to the seven octaves on the lowest seven of those keys. So how far those 5ths fall short of a 5th `φ`, and how far those octaves are stretched, add up to `12 φ − 7`, the Pythagorean comma for the pure 5th: a mean stretch of `s` on the octaves takes `7 s / 12` off the mean 5th. Two tunings with the same octaves leave the same total to their 5ths, and differ only in where it falls |
 | `stretch_fifth`, `stretch_fifths`, `seven_kinds` | **With every 5th of one size there are seven kinds of octave**, one for each chain of 5ths: the octave any number of 5ths away is stretched exactly as much, and every octave on the keyboard is stretched as much as one of seven octaves stacked from any key |
 | `stretch_sum_fifths`, `some_octave_wide`, `wolf_octave` | **The seven kinds of octave share the comma.** Their stretches add up to `12 φ − 7` for 5ths of size `φ`: for pure 5ths, the Pythagorean comma. So some kind is stretched by at least a seventh of it, and if six kinds are each stretched by no more than `s`, the seventh is stretched by at least the comma less `6 s`: matched octaves leave a wolf |
 | `octStretch`, `stretch_of_partial`, `inRange_of_inharmonicity` | With octaves tuned to the 2nd partial, a range of inharmonicity coefficients on a set of keys is a range of stretch on those keys |
@@ -267,6 +313,18 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `OctavesRoute.bridge_thirds`, `OctavesRoute.zone`, `OctavesRoute.zone_iff` | **The Stretched Helmholtz zone.** The 3rds A3–C♯4, B3–D♯4, D4–F♯4, E4–G♯4 are each five octaves less eight 5ths plus five named stretches. If the octaves above F♯2 to C5 stretch by between 0 and two fifths of a schisma, each is within a schisma of pure, and the tempered 5th is a syntonic comma narrow to within a schisma below and nine fifths of a schisma above. On a uniform stretch the 3rd is closer to pure than on pure octaves exactly within that zone |
 | `cHelm`, `cHelmUp`, `cHelm_bounds`, `cHelmUp_bounds`, `helm_zone_iff`, `OctavesRoute.goldilocks` | The same zone in inharmonicity coefficients: `0 < c < cHelmUp`, with `0.0003 < cHelmUp < 0.000302` and centre `0.00015 < cHelm < 0.000151`, about a ninth as wide as the Equal Pythagorean zone; and its per-note form for strings from F♯2 to C5 |
 | `monotone_interval` | With a stretch that never decreases up the keyboard, no interval narrows when moved up an octave |
+
+## The tuning sequences in the comma triangle (`TriangleRoutes.lean`)
+
+`Triangle.lean` places a circle with one size of octave. A tuning sequence on a piano folds through particular octaves, each with its own stretch. On any keyboard the twelve 5ths on twelve neighbouring keys and the seven octaves on the lowest seven share the comma, and a sequence built of two chains of rational 5ths chooses which seven octaves: the ones it folds through. On octaves all stretched alike, Romantic Meantone and Stretched Helmholtz, as tuned, stand in the triangle. Baroque Clavitone, as tuned, has a fourth share and stands off it by one octave's stretch.
+
+| Theorem | Statement |
+|---|---|
+| `comma_shares` | On any keyboard, in any tuning: how far the twelve 5ths on twelve neighbouring keys are narrow of pure, and how far the seven octaves on the lowest seven are stretched, add up to the Pythagorean comma. Nineteen shares |
+| `FifthRoute.gap_shares`, `FifthRoute.shares` | **Romantic Meantone on a piano.** Each gap takes its share on pure octaves less the stretches of the octaves that ease it: B3–B4 and B4–B5 for the first; C3–C4, C4–C5, C♯3–C♯4, C♯4–C♯5 and F4–F5 for the second. The two gaps and those seven octaves share the comma, on any piano |
+| `FifthRoute.place` | On octaves all stretched alike, the two gaps take the shares of the circle with that octave and the route's bridge: the sequence stands in the triangle |
+| `OctavesRoute.shares`, `OctavesRoute.place` | **Stretched Helmholtz on a piano.** Its one gap 5th and the seven octaves it folds through share the comma, and F5–C6 is rational where it is tuned. On octaves all stretched alike it is the triangle's side from the first corner to the corner of the octaves |
+| `FourthRoute.wide_share`, `FourthRoute.shares`, `FourthRoute.place` | **Baroque Clavitone on a piano has a fourth share.** Its 5th E3–B3 is wide by the stretch of the octave B2–B3 and gives that much back. Its two gaps, that 5th and the seven octaves it folds through share the comma. On octaves all stretched alike, the first gap takes the circle's share and the second one stretch more than the circle's |
 
 ## Idealized receptors: what two tones do to one receptor (`Receptor.lean`)
 
@@ -305,7 +363,7 @@ To weigh a tuning by how music uses it, the harmonic series itself is taken as t
 | `low_end_88` | **The low end is played in 8ths by count alone.** Counting keys from the bottom in twelves, the lowest twelve hold the lower note of twelve 8ths and of no other step; the next twelve add twelve 5ths and five 4ths, and no 3rd; the 3rds begin in the third twelve |
 | `fifth_needs_none`, `fourth_needs_one`, `major_third_needs_two`, `minor_third_needs_two` | In chains of 5ths joined by octaves, the steps of a stack above the 8th can be reached through no octave, one, two and two, and through no fewer |
 
-**The scores below are computed, not proved.** `python3 scripts/harmonic_stack.py` scores six tuning schemes against the distribution: one reference octave in equal steps with every other key by octaves; the Romantic Meantone procedure as published; the same without the two-octave drop inside its second chain; the Baroque Clavitone procedure as published; seven chains of pure 5ths spanning the keyboard, joined by six matched octaves from C4–C5 to F4–F5; and Equal Pythagorean Temperament, the same chains joined by six octaves each widened by a seventh of the Pythagorean comma. Every other tuned octave is matched to the 2nd partial of its lower string, on the smooth Steinway B curve of the [PATH repository](https://github.com/alsosprachben/path).
+**The scores below are computed, not proved.** `python3 scripts/harmonic_stack.py` scores seven tuning schemes against the distribution: one reference octave in equal steps with every other key by octaves; the Romantic Meantone procedure as published; the same without the two-octave drop inside its second chain; the Baroque Clavitone procedure as published; the Stretched Helmholtz procedure as published, one chain of eleven pure 5ths folded by three octaves; seven chains of pure 5ths spanning the keyboard, joined by six matched octaves from C4–C5 to F4–F5; and Equal Pythagorean Temperament, the same chains joined by six octaves each widened by a seventh of the Pythagorean comma. Every other tuned octave is matched to the 2nd partial of its lower string, on the smooth Steinway B curve of the [PATH repository](https://github.com/alsosprachben/path).
 
 There are four scores. *Octave links* count the tuned octaves between two notes of a stack, along the scheme's own tuning sequence; each is where the strings' unevenness and the tuner's error enter. The *contrapuntal* score is interval alignment: how far the steps between neighbouring notes of a stack (5th, 4th, major 3rd, minor 3rd) stand from pure between their fundamentals. The *chordal* score is the octave spans: how far harmonics 2 to 6 of a stack stand from the whole-number ratios of the root's fundamental. Both are mean distances in cents. *Skew*, the fourth, is described below.
 
@@ -317,6 +375,7 @@ With every root equally likely:
 | Romantic Meantone as published | 2.9 | 8.5 | 5.7 | 2.0 | 0.9 | 2.8 |
 | Without the octave drop | 2.4 | 8.6 | 5.8 | 2.2 | 0.9 | 2.8 |
 | Baroque Clavitone as published | 2.8 | 8.8 | 6.1 | 2.4 | 0.9 | 2.8 |
+| Stretched Helmholtz as published | 3.2 | 8.5 | 5.8 | 2.1 | 0.9 | 2.8 |
 | Chains of 5ths, matched joins | 1.7 | 8.3 | 8.3 | 0.0 | 3.3 | 6.6 |
 | Equal Pythagorean | 1.7 | 8.2 | 8.3 | 0.0 | 3.4 | 6.7 |
 
@@ -331,12 +390,127 @@ With every root equally likely, the major 3rds of any closed tuning of twelve no
 | Reference octave | 8.3 to 8.5 in every key | | 5.1 to 5.8 in every key | |
 | Romantic Meantone | E♭ 6.0, A 6.3 | F♯ 11.1 | E♭ 4.8, A 5.0, D 5.0 | C 6.7 |
 | Baroque Clavitone | G 1.3, C 4.3 | E 12.3 | G 2.7, C 4.3 | E 7.6 |
+| Stretched Helmholtz | A 2.3, D 4.2 | F♯ 11.9 | A 3.4, D 3.8 | F♯ 6.9 |
 | Chains of 5ths, matched joins | 7.4 to 9.7 | | 6.1 to 9.7 | |
 | Equal Pythagorean | 8.2 in every key | | 8.3 in every key | |
 
-These are the home keys proved in `HomeKey.lean`: G for Baroque Clavitone, and A with E♭ for Romantic Meantone, E♭ the better of the two.
+These are the home keys proved in `HomeKey.lean`: G for Baroque Clavitone, A for Stretched Helmholtz, and A with E♭ for Romantic Meantone, E♭ the better of the two. In their home keys Baroque Clavitone and Stretched Helmholtz are ahead of the reference octave on both scores at once.
 
 With one stiffness for every string, the reference octave and the chains of 5ths have the same chordal score at the Equal Pythagorean coefficient, where they are the same tuning (`closes_iff` in `Inharmonicity.lean`). Below it the reference octave scores better, and above it the chains of 5ths do. The Steinway B curve lies below it over most of the keyboard.
+
+### The comma between the 5ths and the octaves
+
+The trade between the two scores is the Pythagorean comma, shared between the 5ths and the octaves (`comma_shared` in `Routes.lean`). In any tuning, what the twelve 5ths on twelve neighbouring keys are narrow of pure, and what the seven octaves on the lowest seven of those keys are stretched, add up to 23.46 cents. Each cent of stretch on every octave takes 7/12 of a cent off every 5th:
+
+| | Mean stretch of an octave | Mean narrowing of a 5th |
+|---|---|---|
+| Pure octaves | 0 | 1.96 |
+| Octaves matched on the Steinway B curve, from F2 | 0.27 | 1.80 |
+| The same, from F3 | 0.69 | 1.55 |
+| The same, from F4 | 1.67 | 0.98 |
+| Equal Pythagorean | 3.35 | 0 |
+
+With matched octaves the seven octaves take 1.91, 4.85 and 11.68 cents of the comma from F2, F3 and F4, alike in every scheme that matches its octaves (`fifths_of_octaves`). What a scheme still decides is which 5ths the stretch comes off. A tuning set inside one octave and carried outward has seven of its 5ths eased by one stretch each, wherever they lie (`in_octave_chain`). The clavitone procedures are stretch versions of their circles: their chains span about three octaves, so the octaves that fold them come off the gap 5ths, where the comma is (`fourth_route`, `stretch_gaps`, `Chained.gap`). In cents narrow of pure:
+
+| Scheme | Gap 5ths | With pure octaves | On the Steinway B curve | Moved across the stretch |
+|---|---|---|---|---|
+| Baroque Clavitone as published | A3–E4, D♯4–A♯4 | 21.51, 1.95 | 18.99, 0.81 wide | 5.3 |
+| Romantic Meantone as published | F3–C4, B3–F♯4 | 12.71, 10.75 | 9.07, 7.84 | 6.5 |
+| Without the octave drop | F3–C4, B3–F♯4 | 12.71, 10.75 | 10.46, 7.84 | 5.2 |
+| Stretched Helmholtz as published | B3–F♯4 | 23.46 | 16.22 | 7.2 |
+| Kirnberger I, set in one octave | D4–A4 | 21.51 | 20.77 | 0.7 |
+| Equal Pythagorean | none | | | 23.46 |
+
+Each stretch version is scored against its own circle set inside one octave, F3–E4, and carried outward by matched octaves, which is the same temperament without the sequence across the keyboard:
+
+| Scheme | Contrapuntal, home key | Contrapuntal, worst key | Contrapuntal, every root equally | Chordal, every root equally |
+|---|---|---|---|---|
+| Baroque Clavitone as published | G 1.3 | E 12.3 | 8.8 | 6.1 |
+| Its circle set in one octave | G 1.1 | E 13.0 | 9.0 | 6.2 |
+| Romantic Meantone as published | E♭ 6.0 | F♯ 11.1 | 8.5 | 5.7 |
+| Its circle set in one octave | E♭ 4.9 | C 12.2 | 8.7 | 6.0 |
+| Stretched Helmholtz as published | A 2.3 | F♯ 11.9 | 8.5 | 5.8 |
+| Its circle set in one octave | A 1.7 | F♯ 13.3 | 9.2 | 6.3 |
+
+Moving the comma across the stretch evens out the color. The home key gives up a little, and the worst key and the score over every root gain, on both scores. It is the trade of the 5th against the octave again, made inside the temperament. Equal Pythagorean keeps the 5ths pure and the keys alike, and gives up the matched octaves. The reference octave keeps the matched octaves and the keys alike, and gives up the pure 5ths. The clavitone temperaments keep the matched octaves and all but one or two of the pure 5ths, and give up the keys alike.
+
+**The sequences in the comma triangle.** `TriangleRoutes.lean` proves that each sequence's tempered 5ths and the seven octaves it folds through share the comma, on any strings. On the Steinway B curve, in cents of the comma:
+
+| Sequence | Its seven octaves | Near gap | Far gap | Other | Total |
+|---|---|---|---|---|---|
+| Romantic Meantone | 6.92 | B3–F♯4 7.84 | F4–C5 8.70 | | 23.46 |
+| Stretched Helmholtz | 7.24 | B3–F♯4 16.22 | F5–C6 0.00 | | 23.46 |
+| Baroque Clavitone | 5.62 | A3–E4 18.99 | D♯4–A♯4 −0.81 | E3–B3 −0.34 | 23.46 |
+
+Each stands between a quarter and a third of the way from the side of pure octaves to the corner of the octaves. Baroque Clavitone's far gap and its 5th E3–B3 are wide, so it stands just outside the edge.
+
+### Colored tunings
+
+Six historical colored tunings are scored beside the clavitone schemes: quarter-comma meantone, with eleven 5ths a quarter of the syntonic comma narrow and the wolf on G♯–E♭; Pythagorean tuning, with eleven pure 5ths and the wolf on G♯–E♭; Kirnberger I, with D–A the syntonic comma narrow and F♯–C♯ the schisma; Kirnberger III; Werckmeister III; and Vallotti. Each is set inside the octave F3–E4 by 5ths up and 4ths down from E♭ round to G♯, every 5th narrowed between fundamentals by its share of a comma, with every other key by matched octaves. Contrapuntal score over the stacks on the I, IV and V of each major key:
+
+| Tuning | Best key | Worst key | Every root equally | Keys better than the reference octave |
+|---|---|---|---|---|
+| Reference octave | 8.3 | 8.5 | 8.4 | |
+| Equal Pythagorean | 8.2 | 8.2 | 8.2 | 12 |
+| Romantic Meantone as published | E♭ 6.0 | F♯ 11.1 | 8.5 | 6 |
+| Vallotti | F 5.6 | B 11.3 | 8.6 | 6 |
+| Werckmeister III | F 4.7 | F♯ 11.5 | 8.6 | 5 |
+| Kirnberger III | F 4.3 | C♯ 11.3 | 8.6 | 5 |
+| Stretched Helmholtz as published | A 2.3 | F♯ 11.9 | 8.5 | 4 |
+| Baroque Clavitone as published | G 1.3 | E 12.3 | 8.8 | 4 |
+| Kirnberger I | C 1.2 | A 12.3 | 9.0 | 4 |
+| Pythagorean with a wolf | F♯ 1.6 | E♭ 13.0 | 9.3 | 4 |
+| Quarter-comma meantone | F 4.0 | C♯ 26.1 | 10.9 | 6 |
+
+- **One nearly just key, paid for with one 5th about a comma narrow.** Baroque Clavitone, Stretched Helmholtz, Kirnberger I and Pythagorean tuning with a wolf are one family: ten or eleven pure 5ths, and one key whose I, IV and V are nearly just (G, A, C and F♯). With pure octaves Baroque Clavitone is Kirnberger I a 5th higher, but for the place of the schisma, and Stretched Helmholtz is Pythagorean tuning with the wolf moved to B–F♯. On a piano the stretch versions part from them: the comma 5th of Baroque Clavitone is 19.0 cents narrow where that of Kirnberger I set in one octave is 20.8, and the closing 5th of Stretched Helmholtz is 16.2 where the Pythagorean wolf is 23.5.
+- **Quarter-comma meantone spreads a lesser purity over more keys and pays more for it.** Six keys (C, D, F, G, A and B♭) score 4.0 to 4.2, with pure major 3rds and every 5th 4 to 5 cents narrow. The other six run from 10.9 to 26.1: the wolf 5th is 35.7 cents wide and four major 3rds are 41 cents wide.
+- **Romantic Meantone sits with the well temperaments Kirnberger III, Werckmeister III and Vallotti, and has no wolf.** It has their score over every root and their worst key. Its best key is milder, 6.0 against 4.3 to 5.6: in that key its major 3rds stand 11.8 cents from pure where theirs stand 6.5 to 8.3, while its 5ths stand 0.7 cents from pure where theirs stand 2.1 to 2.3.
+- **The chordal score groups them the same way.** The six good keys of meantone score 3.1 to 3.5, Baroque Clavitone 2.7 in G, Kirnberger I 3.1 in C and Stretched Helmholtz 3.4 in A, against 5.1 to 5.8 for the reference octave.
+- **Skew does not tell the colored tunings apart.** Every tuning set in one octave has the same count of links, and skews by 2.50 cents per cent of error on every link on the contrapuntal score and 2.02 on the chordal, about as much as the clavitone procedures.
+
+A limit of this comparison: the historical tunings are each counted as one chain of eleven 5ths and 4ths inside one octave, which is not how each was set in practice (meantone sets its pure 3rds directly), and which scatters the octaves' stretch over seven 5ths. That is a choice of sequence, not a property of those temperaments.
+
+### Good major 3rds, wolves, and the Pleyel tuning
+
+The choice between one nearly just key and a lesser purity over more keys can be counted. With no inharmonicity, of the twelve of each interval by name: the major 3rds within a schisma of pure, within half a syntonic comma of pure (the good 3rds of `Color.lean`), and nearer pure than equal temperament's; and the wolves. A 5th is counted as a wolf when it stands a syntonic comma or more from pure, and a major or minor 3rd when it stands farther from pure than that, which is farther than pure 5ths put it. 4ths and 6ths are the same notes inverted. On the Steinway B curve, of the 57 major 3rds of the stacks: how many lie within half a syntonic comma of pure, and how many are nearer pure than the same 3rd of the reference octave.
+
+| Tuning | Within a schisma | Within half a syntonic comma | Better than equal | Wolf 5ths | Wolf major 3rds | Wolf minor 3rds | Piano: within half a syntonic comma | Piano: better than the reference |
+|---|---|---|---|---|---|---|---|---|
+| Romantic Meantone | 0 | 8 | 8 | 0 | 0 | 0 | 7 | 39 |
+| Quarter-comma meantone | 8 | 8 | 8 | 1 | 4 | 3 | 39 | 39 |
+| Kirnberger III | 1 | 5 | 5 | 0 | 0 | 0 | 15 | 24 |
+| Werckmeister III | 0 | 5 | 5 | 0 | 0 | 0 | 20 | 24 |
+| Vallotti | 0 | 5 | 5 | 0 | 0 | 0 | 20 | 24 |
+| Stretched Helmholtz | 4 | 4 | 4 | 1 | 0 | 0 | 20 | 20 |
+| Baroque Clavitone | 4 | 4 | 4 | 1 | 0 | 0 | 19 | 19 |
+| Kirnberger I | 4 | 4 | 4 | 1 | 0 | 0 | 19 | 19 |
+| Pythagorean with a wolf | 4 | 4 | 4 | 1 | 0 | 0 | 18 | 18 |
+| Equal Pythagorean | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
+| Pleyel | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 14 |
+| Reference octave | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **Romantic Meantone is the only tuning here with eight good major 3rds and no wolf of any kind.** Eight is the limit (`at_most_eight`, `at_most_eight_stretched`). Quarter-comma meantone reaches it with pure 3rds and pays with eight wolves.
+- **On the piano the stretch widens every 3rd.** Romantic Meantone's eight good 3rds stand 11.2 to 13.1 cents wide by name, against the reference octave's 14.4 to 15.7, so they are better than equal steps and mostly no longer within half a syntonic comma.
+- **The stretch eases a narrow wolf 5th, but not its 4th.** Baroque Clavitone's wolf 5th stands 17.3 to 19.2 cents narrow and its 4th 19.4 to 21.7 wide; Stretched Helmholtz's 14.2 to 16.5 and 16.7 to 19.4; Kirnberger I's 18.2 to 21.2 and 21.4 to 24.9; the Pythagorean wolf 21.9 to 23.7 and 23.9 to 26.0. Quarter-comma meantone's wolf 5th stands 35.5 to 37.3 wide, its wolf major 3rds 40.9 to 45.3 wide, and its wolf minor 3rds 42.5 to 46.4 narrow. Romantic Meantone's narrowest 5th is 9.2 narrow and its widest 4th 14.0 wide.
+
+**The Pleyel tuning** is the traditional French tuning by beat rates, after Cordier, written here from the procedure in `pleyel.py` of the [tuning](https://github.com/alsosprachben/tuning) repository. In the octave F3–F4 the major 3rds and the 6ths F–D, F♯–D♯ and G–E are made to beat at the rates equal temperament has on strings with no inharmonicity, and the 6th A♭–F to beat like the 3rd D♭–F; above, each note makes a 10th that beats like the 3rd on the same bass; below, octaves matched to the 2nd partial. On the Steinway B curve its middle octaves come out about 3 cents wide, its seven octaves from F3 take 11.09 cents of the comma, and its 5ths stand about 1 cent from pure on average. Its major 3rds stand 14.5 to 17.2 cents wide by name, so its five better than equal temperament's, each by under half a cent with no inharmonicity, do not survive the stretch. It is scored on the Steinway B strings, not on a Pleyel's, and no skew is counted for it, since the notes of its octave are each set against several others at once.
+
+Its key color is set beside the others by the correlation of the twelve keys' contrapuntal scores:
+
+| Tuning | Best key | Worst key | Depth | Likeness to Pleyel | Without the 6th A♭–F | With no inharmonicity |
+|---|---|---|---|---|---|---|
+| Pleyel | E♭ 8.37 | F♯ 9.68 | 1.31 | | | |
+| Romantic Meantone | E♭ 6.03 | F♯ 11.07 | 5.04 | 0.73 | 0.86 | 0.32 |
+| Stretched Helmholtz | A 2.33 | F♯ 11.93 | 9.60 | 0.61 | 0.79 | 0.08 |
+| Quarter-comma meantone | F 3.96 | C♯ 26.07 | 22.10 | 0.44 | 0.43 | 0.12 |
+| Baroque Clavitone | G 1.30 | E 12.26 | 10.96 | 0.10 | −0.10 | 0.22 |
+| Vallotti | F 5.61 | B 11.33 | 5.72 | 0.09 | 0.00 | 0.09 |
+| Werckmeister III | F 4.70 | F♯ 11.53 | 6.82 | 0.05 | 0.04 | −0.07 |
+| Kirnberger III | F 4.29 | C♯ 11.33 | 7.03 | −0.08 | −0.22 | −0.01 |
+| Kirnberger I | C 1.18 | A 12.30 | 11.12 | −0.29 | −0.40 | −0.15 |
+| Pythagorean with a wolf | F♯ 1.57 | E♭ 13.01 | 11.44 | −0.51 | −0.55 | −0.21 |
+
+The Pleyel tuning has Romantic Meantone's best and worst keys at about a quarter of the depth, and no transposition of Romantic Meantone's scores fits better than its own key. The likeness comes from the stiffness of the strings: it falls to 0.32 with no inharmonicity. Twelve keys are few, and neighbouring keys share stacks.
 
 ### Skew
 
@@ -351,12 +525,14 @@ With every root equally likely, as root mean squares:
 | Romantic Meantone as published | 3.5 | 3.1 | 1.86 | 2.55 | 0.51 |
 | Without the octave drop | 2.7 | 3.1 | 1.65 | 2.40 | 0.51 |
 | Baroque Clavitone as published | 3.3 | 3.1 | 1.82 | 2.52 | 0.51 |
+| Stretched Helmholtz as published | 4.0 | 3.4 | 1.99 | 2.72 | 0.52 |
 | Chains of 5ths, either joins | 1.9 | 5.5 | 1.36 | 2.72 | 0.15 |
 | *Chordal* | | | | | |
 | Reference octave | 2.3 | 1.1 | 1.53 | 1.85 | 0.37 |
 | Romantic Meantone as published | 2.8 | 1.7 | 1.67 | 2.10 | 0.38 |
 | Without the octave drop | 2.5 | 1.7 | 1.59 | 2.05 | 0.38 |
 | Baroque Clavitone as published | 2.6 | 1.7 | 1.62 | 2.07 | 0.38 |
+| Stretched Helmholtz as published | 3.0 | 1.8 | 1.72 | 2.19 | 0.39 |
 | Chains of 5ths, either joins | 1.8 | 6.6 | 1.35 | 2.90 | 0.15 |
 
 The two systems skew in opposite places. For the reference octave and for Equal Pythagorean, step by step, as root mean square cents from pure, then skew per cent of error on every link, then skew per 10% off in the strings:
@@ -372,7 +548,7 @@ The two systems skew in opposite places. For the reference octave and for Equal 
 | Minor 3rd | 14.5, 2.31, 0.72 | 14.8, 3.28, 0.19 |
 
 - **Each system is steady on its own interval and skews on the other's.** The octave system has one link in an 8th, two in a double 8th, and four or five in every other step. The system of 5ths has one link in a 5th and seven to eleven in every other step.
-- **Which skews less depends on how exactly a 5th can be set.** If every link carries the same error, the octave system skews less. If only octaves carry it, the system of 5ths does. They are level when the error of a 5th is 0.73 of the error of an octave for the contrapuntal score, and 0.50 for the chordal score. For Romantic Meantone those shares are 0.60 and 0.56, without the octave drop 0.80 and 0.69, and for Baroque Clavitone 0.64 and 0.64. Chordal music asks more exact 5ths than contrapuntal music before the system of 5ths is as steady.
+- **Which skews less depends on how exactly a 5th can be set.** If every link carries the same error, the octave system skews less. If only octaves carry it, the system of 5ths does. They are level when the error of a 5th is 0.73 of the error of an octave for the contrapuntal score, and 0.50 for the chordal score. For Romantic Meantone those shares are 0.60 and 0.56, without the octave drop 0.80 and 0.69, for Baroque Clavitone 0.64 and 0.64, and for Stretched Helmholtz 0.50 and 0.50. Chordal music asks more exact 5ths than contrapuntal music before the system of 5ths is as steady.
 - **The strings skew the octave system toward the top, and the system of 5ths hardly at all.** By the lower note of a step, in twelves of keys from A1, the reference octave skews by 0.05, 0.04, 0.07, 0.22, 0.53 and 1.24 cents per 10% off in the strings. The chains of 5ths stay between 0.06 and 0.19, since the strings enter only at the six joins in the middle of the keyboard.
 - **Skew matters only on the nearly pure steps.** The 3rds of every scheme stand about 15 cents from pure, which no skew of this size changes. At one cent on every link, the 5th of the octave system is skewed further than it is tempered.
 
@@ -555,8 +731,13 @@ The kernel reaches about a hundred thousand starts. This file makes the two long
 * Whether particular pianos' inharmonicity coefficients lie in the Goldilocks zone, or in
   the Stretched Helmholtz zone, which is an empirical question.
 * The running-time claims for the streamed logarithm table.
-* On stretched octaves: the limits of four pure and eight good thirds, the mirror, and the
-  served keys, which are proved for pure octaves only.
+* On stretched octaves: which of a hybrid circle's two keys is the better
+  (`near_closer_iff`) and the order of the bridges (`bridge_order`), which are proved for
+  pure octaves only.
+* The comma triangle on a piano whose octaves are not all stretched alike. `TriangleRoutes.lean`
+  proves each sequence's shares on any piano, and its place in the triangle on octaves all
+  stretched alike. And the 3rds are counted against the pure 3rd 5/4, not against the 3rd of
+  inharmonic strings.
 * Whether a particular piano's strings lie in a given range of inharmonicity on a given set
   of keys, which is a measurement. `Routes.lean` proves what follows once they do.
 * The Collatz conjecture, either half, and the conjecture for `3n − 1`. `Collatz.lean` and

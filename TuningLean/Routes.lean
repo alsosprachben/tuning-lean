@@ -46,6 +46,10 @@ by key number), and `stretch p n` is the stretch of the octave above key `n`.
   temperament along one note name is the running sum of the stretches. It rises all the way
   when every octave is stretched, bends upward where the stretch grows going up and downward
   where it grows going down, and a chain of 5ths of one size is a straight line.
+* `twelve_fifths`, `comma_shared`, `fifths_of_octaves`: in any tuning the twelve 5ths on
+  twelve neighbouring keys and the seven octaves on the lowest seven of them share the comma,
+  so each octave's stretch comes off the 5ths. Tunings with the same octaves leave the same
+  total to their 5ths, and differ only in where it falls.
 * `stretch_fifth`, `stretch_fifths`, `seven_kinds`, `stretch_sum_fifths`, `some_octave_wide`,
   `wolf_octave`: on a keyboard where every 5th has one size there are seven kinds of octave,
   one for each chain of 5ths, and their stretches add up to `12 φ - 7`, the Pythagorean
@@ -644,6 +648,41 @@ theorem dev_range {p : ℤ → ℝ} {a b : ℝ} {lo hi : ℤ} (hb : InRange p a 
         Finset.sum_le_sum fun i hi =>
           (hb (n + 12 * i) (by omega) (by have := Finset.mem_range.1 hi; omega)).2
       _ = m * b := by simp
+
+/-! ## The 5ths and the octaves share the comma
+
+On any keyboard, whatever the tuning: what the 5ths do not take of the comma, the octaves
+do. This is the trade between the 5th and the octave. -/
+
+/-- **Twelve 5ths are seven octaves.** The twelve 5ths on twelve neighbouring keys add up to
+the seven octaves on the lowest seven of those keys. -/
+theorem twelve_fifths (p : ℤ → ℝ) (n : ℤ) :
+    ∑ i ∈ range 12, (p (n + i + 7) - p (n + i)) = 7 + ∑ k ∈ range 7, stretch p (n + k) := by
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, stretch]
+  push_cast
+  ring_nf
+
+/-- **The 5ths and the octaves share the comma.** Measured from any size `φ` of 5th: how far
+the twelve 5ths on twelve neighbouring keys fall short of `φ`, and how far the seven octaves
+on the lowest seven of those keys are stretched, add up to `12 φ - 7`. For the pure 5th
+that is the Pythagorean comma. So each octave's stretch comes off the 5ths, and a mean
+stretch of `s` on the seven octaves takes `7 s / 12` off the mean 5th. -/
+theorem comma_shared (p : ℤ → ℝ) (φ : ℝ) (n : ℤ) :
+    ∑ i ∈ range 12, (φ - (p (n + i + 7) - p (n + i))) + ∑ k ∈ range 7, stretch p (n + k) =
+      12 * φ - 7 := by
+  rw [Finset.sum_sub_distrib, twelve_fifths]
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  push_cast
+  ring
+
+/-- **The octaves fix the 5ths' share, and the tuning decides only where it falls.** Two
+tunings whose octaves on seven neighbouring keys are stretched alike have 5ths on the twelve
+keys from the lowest of them that add up alike. On a piano with every octave matched to its
+strings, every tuning leaves the same total to its 5ths. -/
+theorem fifths_of_octaves {p q : ℤ → ℝ} {n : ℤ}
+    (h : ∀ k ∈ range 7, stretch p (n + k) = stretch q (n + k)) :
+    ∑ i ∈ range 12, (p (n + i + 7) - p (n + i)) = ∑ i ∈ range 12, (q (n + i + 7) - q (n + i)) := by
+  rw [twelve_fifths, twelve_fifths, Finset.sum_congr rfl h]
 
 /-! ## Pure 5ths: the octaves share the comma
 

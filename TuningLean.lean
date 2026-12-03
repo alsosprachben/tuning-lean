@@ -11,7 +11,10 @@ import TuningLean.Pairs
 import TuningLean.Semitones
 import TuningLean.Baroque
 import TuningLean.HomeKey
+import TuningLean.Triangle
+import TuningLean.Color
 import TuningLean.Routes
+import TuningLean.TriangleRoutes
 import TuningLean.Collatz
 import TuningLean.CollatzMirror
 import TuningLean.CollatzEven
