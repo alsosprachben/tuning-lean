@@ -46,6 +46,12 @@ by key number), and `stretch p n` is the stretch of the octave above key `n`.
   temperament along one note name is the running sum of the stretches. It rises all the way
   when every octave is stretched, bends upward where the stretch grows going up and downward
   where it grows going down, and a chain of 5ths of one size is a straight line.
+* `stretch_fifth`, `stretch_fifths`, `seven_kinds`, `stretch_sum_fifths`, `some_octave_wide`,
+  `wolf_octave`: on a keyboard where every 5th has one size there are seven kinds of octave,
+  one for each chain of 5ths, and their stretches add up to `12 φ - 7`, the Pythagorean
+  comma for pure 5ths. Some kind is stretched by at least a seventh of it, and six kinds
+  stretched by no more than `s` leave the seventh stretched by at least the comma less
+  `6 s`: matched octaves leave a wolf.
 * `FifthRoute`, `FourthRoute`, `OctavesRoute`: the three routes as tuned on the keyboard.
   Each gap is its pure-octave size plus the stretches of the *particular* octaves the route
   crosses (`near_gap`, `far_gap`): the share of level 1 is the count of those octaves.
@@ -638,6 +644,86 @@ theorem dev_range {p : ℤ → ℝ} {a b : ℝ} {lo hi : ℤ} (hb : InRange p a 
         Finset.sum_le_sum fun i hi =>
           (hb (n + 12 * i) (by omega) (by have := Finset.mem_range.1 hi; omega)).2
       _ = m * b := by simp
+
+/-! ## Pure 5ths: the octaves share the comma
+
+On a keyboard where every 5th has one size, nothing is left to choose about the octaves but
+where their stretch goes. -/
+
+/-- **With every 5th of one size, the octave seven keys up is stretched exactly as much.** -/
+theorem stretch_fifth {p : ℤ → ℝ} {φ : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n : ℤ) :
+    stretch p (n + 7) = stretch p n := by
+  unfold stretch
+  have h1 := h n
+  have h2 := h (n + 12)
+  rw [show n + 7 + 12 = n + 12 + 7 by ring]
+  linarith
+
+/-- And so is the octave any number of 5ths away, up or down. -/
+theorem stretch_fifths {p : ℤ → ℝ} {φ : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n j : ℤ) :
+    stretch p (n + 7 * j) = stretch p n := by
+  refine Int.induction_on j (by simp) (fun i ih => ?_) (fun i ih => ?_)
+  · rw [show n + 7 * ((i : ℤ) + 1) = n + 7 * i + 7 by ring, stretch_fifth h, ih]
+  · have h7 := stretch_fifth h (n + 7 * (-(i : ℤ) - 1))
+    rw [show n + 7 * (-(i : ℤ) - 1) + 7 = n + 7 * (-(i : ℤ)) by ring] at h7
+    rw [← h7, ih]
+
+/-- **There are seven kinds of octave**, one for each chain of 5ths: every octave on the
+keyboard is stretched exactly as much as one of seven octaves stacked from any key `n`.
+Seven stacked octaves pass through all seven chains, because 12 and 7 share no factor. -/
+theorem seven_kinds {p : ℤ → ℝ} {φ : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n m : ℤ) :
+    ∃ k ∈ range 7, stretch p m = stretch p (n + 12 * k) := by
+  obtain ⟨k, hk, j, hj⟩ : ∃ k : ℕ, k < 7 ∧ ∃ j : ℤ, m = n + 12 * k + 7 * j := by
+    refine ⟨((3 * (m - n)) % 7).toNat, by omega, (m - n - 12 * ((3 * (m - n)) % 7)) / 7, ?_⟩
+    rw [Int.toNat_of_nonneg (by omega)]
+    omega
+  exact ⟨k, Finset.mem_range.2 hk, by rw [hj, stretch_fifths h]⟩
+
+/-- **The seven kinds of octave share the comma.** With every 5th of size `φ`, the stretches
+of seven octaves stacked from any key add up to `12 φ - 7`: for pure 5ths, the Pythagorean
+comma. No choice of octaves makes the total smaller. -/
+theorem stretch_sum_fifths {p : ℤ → ℝ} {φ : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n : ℤ) :
+    ∑ k ∈ range 7, stretch p (n + 12 * k) = 12 * φ - 7 := by
+  have h5 : ∀ j : ℕ, p (n + 7 * j) = p n + j * φ := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      have hj := h (n + 7 * j)
+      rw [show n + 7 * ((j + 1 : ℕ) : ℤ) = n + 7 * j + 7 by push_cast; ring]
+      push_cast
+      linarith
+  have h12 := h5 12
+  have hd := dev_octaves p n 7
+  unfold dev at hd
+  norm_num at h12 hd
+  linarith
+
+/-- So some kind of octave is stretched by at least a seventh of the comma. Equal
+Pythagorean Temperament gives every kind exactly that. -/
+theorem some_octave_wide {p : ℤ → ℝ} {φ : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n : ℤ) :
+    ∃ k ∈ range 7, (12 * φ - 7) / 7 ≤ stretch p (n + 12 * k) := by
+  refine Finset.exists_le_of_sum_le ⟨0, by simp⟩ ?_
+  rw [stretch_sum_fifths h n, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  exact le_of_eq (by push_cast; ring)
+
+/-- **Matched octaves leave a wolf.** With every 5th of size `φ`, if six of the seven kinds
+of octave are each stretched by no more than `s`, the seventh is stretched by at least
+`12 φ - 7 - 6 s`: the whole comma, less what the six took. -/
+theorem wolf_octave {p : ℤ → ℝ} {φ s : ℝ} (h : ∀ n, p (n + 7) - p n = φ) (n : ℤ) {k₀ : ℕ}
+    (hk : k₀ ∈ range 7) (hs : ∀ k ∈ range 7, k ≠ k₀ → stretch p (n + 12 * k) ≤ s) :
+    12 * φ - 7 - 6 * s ≤ stretch p (n + 12 * k₀) := by
+  have hsum := stretch_sum_fifths h n
+  rw [← Finset.add_sum_erase _ _ hk] at hsum
+  have hle : ∑ k ∈ (range 7).erase k₀, stretch p (n + 12 * k) ≤ 6 * s := by
+    calc ∑ k ∈ (range 7).erase k₀, stretch p (n + 12 * k)
+        ≤ ∑ _k ∈ (range 7).erase k₀, s :=
+          Finset.sum_le_sum fun k hk' =>
+            hs k (Finset.mem_of_mem_erase hk') (Finset.ne_of_mem_erase hk')
+      _ = 6 * s := by
+          rw [Finset.sum_const, Finset.card_erase_of_mem hk, Finset.card_range, nsmul_eq_mul]
+          norm_num
+  linarith
 
 /-! ## The three routes on the keyboard
 

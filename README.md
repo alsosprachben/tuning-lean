@@ -256,6 +256,8 @@ Two chains of rational fifths can be joined by more than one route. A rational 4
 | `dev`, `dev_octave`, `dev_octaves`, `dev_mono` | **The Railsback curve is the running sum of the stretches.** How far a tuning stands above equal temperament along one note name is what it did at the start plus the stretch of every octave between, so it rises all the way up when every octave is stretched |
 | `dev_bend`, `dev_bends_up`, `dev_bends_down`, `dev_fifth` | The bend of the curve is the change of the stretch from one octave to the next: upward where the stretch grows going up, downward where it grows going down, which is the S for strings stiffest at both ends. A chain of 5ths of one size is a straight line against equal temperament |
 | `sloped_interval` | **A steady slope skews exactly.** If the stretch rises by `g` for each key, an interval of `w` keys widens by exactly `w g` for each octave it is moved up, so a 5th skews 7/4 as fast as a major 3rd |
+| `stretch_fifth`, `stretch_fifths`, `seven_kinds` | **With every 5th of one size there are seven kinds of octave**, one for each chain of 5ths: the octave any number of 5ths away is stretched exactly as much, and every octave on the keyboard is stretched as much as one of seven octaves stacked from any key |
+| `stretch_sum_fifths`, `some_octave_wide`, `wolf_octave` | **The seven kinds of octave share the comma.** Their stretches add up to `12 φ − 7` for 5ths of size `φ`: for pure 5ths, the Pythagorean comma. So some kind is stretched by at least a seventh of it, and if six kinds are each stretched by no more than `s`, the seventh is stretched by at least the comma less `6 s`: matched octaves leave a wolf |
 | `octStretch`, `stretch_of_partial`, `inRange_of_inharmonicity` | With octaves tuned to the 2nd partial, a range of inharmonicity coefficients on a set of keys is a range of stretch on those keys |
 | `octStretch_cStar`, `OctavesRoute.span` | At the Equal Pythagorean coefficient each octave stretches by a seventh of the Pythagorean comma; for coefficients between 0 and `c*` from F♯2 to C5, Stretched Helmholtz's one tempered 5th lies between the Pythagorean wolf and a rational 5th. That is the route's whole span, a Pythagorean comma wide, not a zone |
 | `FifthRoute.commas`, `FourthRoute.commas`, `OctavesRoute.commas` | In small commas: with a range of stretch `a` to `b`, Romantic Meantone's gaps are half a syntonic comma narrow (the far one a schisma more) less 2 and 5 stretches; Baroque Clavitone's A–E is a syntonic comma narrow less 2, its D♯–A♯ a schisma narrow less 4, its E–B one stretch wide; Stretched Helmholtz's four 3rds are a schisma narrow less 5, its tempered 5th a syntonic comma and a schisma narrow less 7 |
@@ -281,6 +283,7 @@ A sensor is three or more receptors on one centre with different time constants.
 | `common_period_iff` | **The root of an interval.** Two tones of frequencies `p g` and `q g`, with `p` and `q` free of common factors, repeat together at the frequency `g` and no faster: the lower note divided by `q` |
 | `root_lower_octaves_iff`, `three_not_pow_two`, `five_not_pow_two`, `pow_two_examples` | The root is the lower note, some octaves down, exactly when the denominator is a power of 2: for `3/2`, `5/4`, `9/8`, and not for `4/3`, `6/5`, `5/3` |
 | `superparticular_difference` | The two fundamentals of `(n+1)/n` differ by exactly the root |
+| `harmonics_in_octave`, `step_in_octave_le` | **The harmonic series doubles its notes with each octave up.** There are `2^k` harmonics in its `k`th octave, and a step between neighbours there is no wider than `(2^k + 1) / 2^k`: the wide ratios lie low in the series |
 | `pair_periodic`, `distorted_pair_periodic`, `square_law`, `difference_is_root` | **Distortion makes the root physical.** The two tones repeat together at the root, and so does the pair after any distortion that acts instant by instant. A square-law distortion adds the difference tone at the full strength of the tones, and for `(n+1)/n` that tone is the root. Before the distortion nothing sounds at the root |
 | `fifth_partials_beat`, `beatless_fifth`, `beatless_fifth_wider` | On stiff strings, with the fundamentals of a 5th exactly `3/2` apart, the 3rd partial of the lower string and the 2nd of the upper differ by `15/2` times the coefficient times the lower frequency. The 5th that brings those partials together has its fundamentals `(3 + 12c) / (2 + 3c)` apart, wider than `3/2` |
 | `octave_of_octave`, `double_octave_off`, `triple_octave_off` | **A chain of stretched octaves aligns only one octave away.** Two octaves in a row, each tuned to the 2nd partial, leave the 4th partial of the lowest string above the fundamental two octaves up: by `18c − 9c²` times the frequency when the strings are alike, and by `24c₀ − 6c₁ − 9c₀c₁` when they are not, so it scatters with the strings. Three octaves away it is `216c − 54c² − 27c³` |
@@ -288,6 +291,92 @@ A sensor is three or more receptors on one centre with different time constants.
 | `fifth_chain_error_bound` | If every link of a chain of 5ths is within `ε` of pure, two notes `d` links apart are within `d ε` of their exact ratio |
 | `fifth_chain_error`, `octave_error_hidden` | **The tuner's error.** In a chain of 5ths any two notes are off their exact ratio by the sum of the errors of the links between them, and by nothing else, so the error can be heard compounding. In a chain of stretched octaves, an error two octaves up leaves the note exactly where a perfect tuning would put it on a string of another stiffness, so it cannot be told from the strings |
 | `beats_periodic_iff` | Two beats together make a pattern that repeats exactly when their rates are commensurate |
+
+## The harmonic series as a distribution over the keyboard (`HarmonicStack.lean`, `scripts/harmonic_stack.py`)
+
+To weigh a tuning by how music uses it, the harmonic series itself is taken as the measure. Every key of the keyboard is a root, each as likely as any other, and on it stands the stack of its first six harmonics: the root, and the keys 12, 19, 24, 28 and 31 above it (C2, C3, G3, C4, E4, G4). The harmonics are not weighted. All those stacks together say how often each interval is sounded at each height. It is the recheck stack of the tuning procedures, taken over the whole keyboard.
+
+`HarmonicStack.lean` proves what the distribution says by itself:
+
+| Definition or theorem | Statement |
+|---|---|
+| `stackKey`, `stackKey_nearest`, `stack_steps` | Each of the first six harmonics falls nearest its key, less than half a key away, and the steps of a stack are an 8th, a 5th, a 4th, a major 3rd and a minor 3rd |
+| `roots`, `stepCount`, `roots_88` | 57 stacks fit on a keyboard of 88 keys |
+| `low_end_88` | **The low end is played in 8ths by count alone.** Counting keys from the bottom in twelves, the lowest twelve hold the lower note of twelve 8ths and of no other step; the next twelve add twelve 5ths and five 4ths, and no 3rd; the 3rds begin in the third twelve |
+| `fifth_needs_none`, `fourth_needs_one`, `major_third_needs_two`, `minor_third_needs_two` | In chains of 5ths joined by octaves, the steps of a stack above the 8th can be reached through no octave, one, two and two, and through no fewer |
+
+**The scores below are computed, not proved.** `python3 scripts/harmonic_stack.py` scores six tuning schemes against the distribution: one reference octave in equal steps with every other key by octaves; the Romantic Meantone procedure as published; the same without the two-octave drop inside its second chain; the Baroque Clavitone procedure as published; seven chains of pure 5ths spanning the keyboard, joined by six matched octaves from C4–C5 to F4–F5; and Equal Pythagorean Temperament, the same chains joined by six octaves each widened by a seventh of the Pythagorean comma. Every other tuned octave is matched to the 2nd partial of its lower string, on the smooth Steinway B curve of the [PATH repository](https://github.com/alsosprachben/path).
+
+There are four scores. *Octave links* count the tuned octaves between two notes of a stack, along the scheme's own tuning sequence; each is where the strings' unevenness and the tuner's error enter. The *contrapuntal* score is interval alignment: how far the steps between neighbouring notes of a stack (5th, 4th, major 3rd, minor 3rd) stand from pure between their fundamentals. The *chordal* score is the octave spans: how far harmonics 2 to 6 of a stack stand from the whole-number ratios of the root's fundamental. Both are mean distances in cents. *Skew*, the fourth, is described below.
+
+With every root equally likely:
+
+| Scheme | Octave links per pair | Contrapuntal | Chordal | 5th | 8th | Double 8th |
+|---|---|---|---|---|---|---|
+| Reference octave | 2.5 | 8.4 | 5.4 | 1.4 | 0.9 | 2.8 |
+| Romantic Meantone as published | 2.9 | 8.5 | 5.7 | 2.0 | 0.9 | 2.8 |
+| Without the octave drop | 2.4 | 8.6 | 5.8 | 2.2 | 0.9 | 2.8 |
+| Baroque Clavitone as published | 2.8 | 8.8 | 6.1 | 2.4 | 0.9 | 2.8 |
+| Chains of 5ths, matched joins | 1.7 | 8.3 | 8.3 | 0.0 | 3.3 | 6.6 |
+| Equal Pythagorean | 1.7 | 8.2 | 8.3 | 0.0 | 3.4 | 6.7 |
+
+The last three columns are single members of the two scores: the 5th from pure, and the 8th and double 8th of a stack from `2/1` and `4/1`. They show the trade between the two kinds of music. Chains of pure 5ths have the best interval alignment and the widest octave spans. Contrapuntal music, which moves in intervals, gains from the first; chordal music, which stacks notes across octaves, loses by the second.
+
+The two schemes of pure 5ths have the same mean octave and differ in where it lies, because the seven kinds of octave share the comma (`stretch_sum_fifths` in `Routes.lean`). With matched joins, six octaves in seven are about 1 cent wide and the octaves of one key in seven are 16.8 cents wide, a wolf (`wolf_octave`). Equal Pythagorean makes every octave 3.35 cents wide.
+
+With every root equally likely, the major 3rds of any closed tuning of twelve notes average the same, since the twelve 3rds add up to four octaves (`thirds_sum` in `HybridMean.lean`), so a temperament's choice of keys does not show. Weighting the roots by key does show it. Taking only the stacks on the I, IV and V of a major key:
+
+| Scheme | Contrapuntal, best keys | Contrapuntal, worst key | Chordal, best keys | Chordal, worst key |
+|---|---|---|---|---|
+| Reference octave | 8.3 to 8.5 in every key | | 5.1 to 5.8 in every key | |
+| Romantic Meantone | E♭ 6.0, A 6.3 | F♯ 11.1 | E♭ 4.8, A 5.0, D 5.0 | C 6.7 |
+| Baroque Clavitone | G 1.3, C 4.3 | E 12.3 | G 2.7, C 4.3 | E 7.6 |
+| Chains of 5ths, matched joins | 7.4 to 9.7 | | 6.1 to 9.7 | |
+| Equal Pythagorean | 8.2 in every key | | 8.3 in every key | |
+
+These are the home keys proved in `HomeKey.lean`: G for Baroque Clavitone, and A with E♭ for Romantic Meantone, E♭ the better of the two.
+
+With one stiffness for every string, the reference octave and the chains of 5ths have the same chordal score at the Equal Pythagorean coefficient, where they are the same tuning (`closes_iff` in `Inharmonicity.lean`). Below it the reference octave scores better, and above it the chains of 5ths do. The Steinway B curve lies below it over most of the keyboard.
+
+### Skew
+
+*Skew* is what the tuned links between two notes let in. Every tuned link is given an independent error. One is the tuner's. The other is the string's, on octaves only: a string whose stiffness lies off the smooth curve by some fraction puts its octave off by that fraction of its stretch, while a 5th pure between fundamentals does not depend on the strings. The variances add along the scheme's tuning sequence, so skew is in cents. With alignment taken as a root mean square, combined² = alignment² + skew².
+
+With every root equally likely, as root mean squares:
+
+| Scheme | Tuned octaves between two notes | Other tuned links | Skew per cent of the tuner's error, octaves only | The same, every link | Skew per 10% off in the strings |
+|---|---|---|---|---|---|
+| *Contrapuntal* | | | | | |
+| Reference octave | 3.0 | 1.8 | 1.73 | 2.19 | 0.51 |
+| Romantic Meantone as published | 3.5 | 3.1 | 1.86 | 2.55 | 0.51 |
+| Without the octave drop | 2.7 | 3.1 | 1.65 | 2.40 | 0.51 |
+| Baroque Clavitone as published | 3.3 | 3.1 | 1.82 | 2.52 | 0.51 |
+| Chains of 5ths, either joins | 1.9 | 5.5 | 1.36 | 2.72 | 0.15 |
+| *Chordal* | | | | | |
+| Reference octave | 2.3 | 1.1 | 1.53 | 1.85 | 0.37 |
+| Romantic Meantone as published | 2.8 | 1.7 | 1.67 | 2.10 | 0.38 |
+| Without the octave drop | 2.5 | 1.7 | 1.59 | 2.05 | 0.38 |
+| Baroque Clavitone as published | 2.6 | 1.7 | 1.62 | 2.07 | 0.38 |
+| Chains of 5ths, either joins | 1.8 | 6.6 | 1.35 | 2.90 | 0.15 |
+
+The two systems skew in opposite places. For the reference octave and for Equal Pythagorean, step by step, as root mean square cents from pure, then skew per cent of error on every link, then skew per 10% off in the strings:
+
+| Step | Reference octave | Equal Pythagorean |
+|---|---|---|
+| 8th | 1.2, 1.00, 0.12 | 3.4, 2.83, 0.15 |
+| 5th | 1.5, 2.07, 0.25 | 0.0, 1.00, 0.00 |
+| 4th | 3.2, 2.14, 0.38 | 3.4, 2.67, 0.15 |
+| 12th | 1.8, 2.10, 0.22 | 3.4, 2.78, 0.15 |
+| Double 8th | 4.1, 1.41, 0.32 | 6.7, 3.32, 0.19 |
+| Major 3rd | 15.0, 2.23, 0.55 | 14.8, 3.26, 0.19 |
+| Minor 3rd | 14.5, 2.31, 0.72 | 14.8, 3.28, 0.19 |
+
+- **Each system is steady on its own interval and skews on the other's.** The octave system has one link in an 8th, two in a double 8th, and four or five in every other step. The system of 5ths has one link in a 5th and seven to eleven in every other step.
+- **Which skews less depends on how exactly a 5th can be set.** If every link carries the same error, the octave system skews less. If only octaves carry it, the system of 5ths does. They are level when the error of a 5th is 0.73 of the error of an octave for the contrapuntal score, and 0.50 for the chordal score. For Romantic Meantone those shares are 0.60 and 0.56, without the octave drop 0.80 and 0.69, and for Baroque Clavitone 0.64 and 0.64. Chordal music asks more exact 5ths than contrapuntal music before the system of 5ths is as steady.
+- **The strings skew the octave system toward the top, and the system of 5ths hardly at all.** By the lower note of a step, in twelves of keys from A1, the reference octave skews by 0.05, 0.04, 0.07, 0.22, 0.53 and 1.24 cents per 10% off in the strings. The chains of 5ths stay between 0.06 and 0.19, since the strings enter only at the six joins in the middle of the keyboard.
+- **Skew matters only on the nearly pure steps.** The 3rds of every scheme stand about 15 cents from pure, which no skew of this size changes. At one cent on every link, the 5th of the octave system is skewed further than it is tempered.
+
+Limits of these scores: the cents are means over stacks, with no account of which errors are heard more. The errors are taken as independent, and no check tunings are modelled. The twelve notes of the reference octave are each taken straight from F3, two links between any two, which is the kindest count for the octave system.
 
 ## The cycle half of the Collatz conjecture, as circles of 5ths (`Collatz.lean`)
 

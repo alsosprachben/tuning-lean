@@ -54,6 +54,13 @@ running the programs; it is not formalized here.
 * `superparticular_difference`: the two fundamentals of `(n+1)/n` differ by exactly the
   root, so a receptor wide enough to hold both has a lifecycle that turns at the root.
 
+**The harmonic series, octave by octave.**
+
+* `harmonics_in_octave`, `step_in_octave_le`: the harmonic series doubles its notes with
+  each octave up, and a step between neighbours in its `k`th octave is no wider than
+  `(2^k + 1) / 2^k`. So the wide ratios lie low in the series: the lowest octave holds only
+  the octave, the next the 5th and the 4th.
+
 **Distortion: the root made physical.**
 
 * `pair_periodic`, `distorted_pair_periodic`: the two tones repeat together at the root, and
@@ -366,6 +373,27 @@ theorem pow_two_examples : (∃ k : ℕ, 2 = 2 ^ k) ∧ (∃ k : ℕ, 4 = 2 ^ k)
 /-- **The two fundamentals of `(n+1)/n` differ by exactly the root.** -/
 theorem superparticular_difference (n : ℕ) (g : ℝ) : ((n : ℝ) + 1) * g - n * g = g := by
   ring
+
+/-! ## The harmonic series, octave by octave -/
+
+/-- **The harmonic series doubles its notes with each octave up.** The harmonics from the
+`2^k`th up to, but not including, the `2^(k+1)`th fill one octave of the series, and there
+are `2^k` of them: one in the lowest octave, two in the next, four in the next. -/
+theorem harmonics_in_octave (k : ℕ) : (Finset.Ico (2 ^ k) (2 ^ (k + 1))).card = 2 ^ k := by
+  rw [Nat.card_Ico, pow_succ]
+  omega
+
+/-- **So the wide intervals lie low.** A step between neighbouring harmonics in the `k`th
+octave of the series is `(n+1)/n` with `n` at least `2^k`, so it is no wider than
+`(2^k + 1) / 2^k`: the octave in the lowest octave of the series, a 5th at most in the
+next, a major 3rd at most in the one after. -/
+theorem step_in_octave_le {k n : ℕ} (hn : 2 ^ k ≤ n) :
+    ((n : ℝ) + 1) / n ≤ ((2 : ℝ) ^ k + 1) / 2 ^ k := by
+  have h2 : (0 : ℝ) < 2 ^ k := by positivity
+  have hr : (2 : ℝ) ^ k ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := lt_of_lt_of_le h2 hr
+  rw [div_le_div_iff₀ hn0 h2]
+  nlinarith
 
 /-! ## Distortion: the root made physical
 

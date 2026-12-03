@@ -22,3 +22,4 @@ import TuningLean.CollatzCoverage
 import TuningLean.CollatzTwoNotes
 import TuningLean.CollatzCounted
 import TuningLean.Receptor
+import TuningLean.HarmonicStack
