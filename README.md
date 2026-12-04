@@ -446,7 +446,7 @@ Each stands between a quarter and a third of the way from the side of pure octav
 
 ### Colored tunings
 
-Six historical colored tunings are scored beside the clavitone schemes: quarter-comma meantone, with eleven 5ths a quarter of the syntonic comma narrow and the wolf on G♯–E♭; Pythagorean tuning, with eleven pure 5ths and the wolf on G♯–E♭; Kirnberger I, with D–A the syntonic comma narrow and F♯–C♯ the schisma; Kirnberger III; Werckmeister III; and Vallotti. Each is set inside the octave F3–E4 by 5ths up and 4ths down from E♭ round to G♯, every 5th narrowed between fundamentals by its share of a comma, with every other key by matched octaves. Contrapuntal score over the stacks on the I, IV and V of each major key:
+Eight historical colored tunings are scored beside the clavitone schemes: quarter-comma meantone, with eleven 5ths a quarter of the syntonic comma narrow and the wolf on G♯–E♭; Pythagorean tuning, with eleven pure 5ths and the wolf on G♯–E♭; the temperament of Grammateus (1518), with B–F♯ and B♭–F each half the Pythagorean comma narrow; Kirnberger I, with D–A the syntonic comma narrow and F♯–C♯ the schisma; Kirnberger II, with D–A and A–E each half the syntonic comma narrow and F♯–C♯ the schisma; Kirnberger III; Werckmeister III; and Vallotti. Each is set inside the octave F3–E4 by 5ths up and 4ths down from E♭ round to G♯, every 5th narrowed between fundamentals by its share of a comma, with every other key by matched octaves. Contrapuntal score over the stacks on the I, IV and V of each major key:
 
 | Tuning | Best key | Worst key | Every root equally | Keys better than the reference octave |
 |---|---|---|---|---|
@@ -454,8 +454,10 @@ Six historical colored tunings are scored beside the clavitone schemes: quarter-
 | Equal Pythagorean | 8.2 | 8.2 | 8.2 | 12 |
 | Romantic Meantone as published | E♭ 6.0 | F♯ 11.1 | 8.5 | 6 |
 | Vallotti | F 5.6 | B 11.3 | 8.6 | 6 |
+| Grammateus | A♭ 5.5 | F 12.0 | 8.7 | 6 |
 | Werckmeister III | F 4.7 | F♯ 11.5 | 8.6 | 5 |
 | Kirnberger III | F 4.3 | C♯ 11.3 | 8.6 | 5 |
+| Kirnberger II | C 2.8 | A♭ 11.4 | 8.9 | 4 |
 | Stretched Helmholtz as published | A 2.3 | F♯ 11.9 | 8.5 | 4 |
 | Baroque Clavitone as published | G 1.3 | E 12.3 | 8.8 | 4 |
 | Kirnberger I | C 1.2 | A 12.3 | 9.0 | 4 |
@@ -464,8 +466,8 @@ Six historical colored tunings are scored beside the clavitone schemes: quarter-
 
 - **One nearly just key, paid for with one 5th about a comma narrow.** Baroque Clavitone, Stretched Helmholtz, Kirnberger I and Pythagorean tuning with a wolf are one family: ten or eleven pure 5ths, and one key whose I, IV and V are nearly just (G, A, C and F♯). With pure octaves Baroque Clavitone is Kirnberger I a 5th higher, but for the place of the schisma, and Stretched Helmholtz is Pythagorean tuning with the wolf moved to B–F♯. On a piano the stretch versions part from them: the comma 5th of Baroque Clavitone is 19.0 cents narrow where that of Kirnberger I set in one octave is 20.8, and the closing 5th of Stretched Helmholtz is 16.2 where the Pythagorean wolf is 23.5.
 - **Quarter-comma meantone spreads a lesser purity over more keys and pays more for it.** Six keys (C, D, F, G, A and B♭) score 4.0 to 4.2, with pure major 3rds and every 5th 4 to 5 cents narrow. The other six run from 10.9 to 26.1: the wolf 5th is 35.7 cents wide and four major 3rds are 41 cents wide.
-- **Romantic Meantone sits with the well temperaments Kirnberger III, Werckmeister III and Vallotti, and has no wolf.** It has their score over every root and their worst key. Its best key is milder, 6.0 against 4.3 to 5.6: in that key its major 3rds stand 11.8 cents from pure where theirs stand 6.5 to 8.3, while its 5ths stand 0.7 cents from pure where theirs stand 2.1 to 2.3.
-- **The chordal score groups them the same way.** The six good keys of meantone score 3.1 to 3.5, Baroque Clavitone 2.7 in G, Kirnberger I 3.1 in C and Stretched Helmholtz 3.4 in A, against 5.1 to 5.8 for the reference octave.
+- **Romantic Meantone sits with the well temperaments Kirnberger III, Werckmeister III and Vallotti, and has no wolf.** It has their score over every root and their worst key. Its best key is milder, 6.0 against 4.3 to 5.6: in that key its major 3rds stand 11.8 cents from pure where theirs stand 6.5 to 8.3, while its 5ths stand 0.7 cents from pure where theirs stand 2.1 to 2.3. Grammateus's temperament is the nearest to it: 5.5 in A♭, with major 3rds 11.2 cents from pure and 5ths 1.1, 12.0 in its worst key and 8.7 over every root. Kirnberger II stands between the two groups, with 2.8 in C.
+- **The chordal score groups them the same way.** The six good keys of meantone score 3.1 to 3.5, Baroque Clavitone 2.7 in G, Kirnberger I 3.1 in C, Kirnberger II 3.4 in G and Stretched Helmholtz 3.4 in A, against 5.1 to 5.8 for the reference octave. Grammateus's best key, A♭, scores 5.1, which is the reference octave's best.
 - **Skew does not tell the colored tunings apart.** Every tuning set in one octave has the same count of links, and skews by 2.50 cents per cent of error on every link on the contrapuntal score and 2.02 on the chordal, about as much as the clavitone procedures.
 
 A limit of this comparison: the historical tunings are each counted as one chain of eleven 5ths and 4ths inside one octave, which is not how each was set in practice (meantone sets its pure 3rds directly), and which scatters the octaves' stretch over seven 5ths. That is a choice of sequence, not a property of those temperaments.
@@ -477,7 +479,9 @@ The choice between one nearly just key and a lesser purity over more keys can be
 | Tuning | Within a schisma | Within half a syntonic comma | Better than equal | Wolf 5ths | Wolf major 3rds | Wolf minor 3rds | Piano: within half a syntonic comma | Piano: better than the reference |
 |---|---|---|---|---|---|---|---|---|
 | Romantic Meantone | 0 | 8 | 8 | 0 | 0 | 0 | 7 | 39 |
+| Grammateus | 0 | 8 | 8 | 0 | 0 | 0 | 24 | 39 |
 | Quarter-comma meantone | 8 | 8 | 8 | 1 | 4 | 3 | 39 | 39 |
+| Kirnberger II | 3 | 5 | 5 | 0 | 0 | 0 | 19 | 24 |
 | Kirnberger III | 1 | 5 | 5 | 0 | 0 | 0 | 15 | 24 |
 | Werckmeister III | 0 | 5 | 5 | 0 | 0 | 0 | 20 | 24 |
 | Vallotti | 0 | 5 | 5 | 0 | 0 | 0 | 20 | 24 |
@@ -489,8 +493,10 @@ The choice between one nearly just key and a lesser purity over more keys can be
 | Pleyel | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 14 |
 | Reference octave | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-- **Romantic Meantone is the only tuning here with eight good major 3rds and no wolf of any kind.** Eight is the limit (`at_most_eight`, `at_most_eight_stretched`). Quarter-comma meantone reaches it with pure 3rds and pays with eight wolves.
-- **On the piano the stretch widens every 3rd.** Romantic Meantone's eight good 3rds stand 11.2 to 13.1 cents wide by name, against the reference octave's 14.4 to 15.7, so they are better than equal steps and mostly no longer within half a syntonic comma.
+- **Two tunings here have eight good major 3rds and no wolf of any kind: Romantic Meantone and the temperament of Grammateus.** Eight is the limit (`at_most_eight`, `at_most_eight_stretched`). Quarter-comma meantone reaches it with pure 3rds and pays with eight wolves.
+- **Grammateus's temperament reaches the limit by another construction.** Its naturals are tuned by pure 5ths and each sharp is set halfway between its neighbours, which leaves two chains of pure 5ths, of seven notes and five, and two 5ths each half the Pythagorean comma narrow, five 5ths apart. Its eight good 3rds stand 9.78 cents wide. Every note comes from 2, 3 and √2, and no 3rd enters the construction. Romantic Meantone's one irrational step is its bridge 3rd, 9√5/16, and with pure octaves the two differ by the place of one gap (B♭–F against F–C) and by half a schisma between the gaps. It is not a hybrid circle of `HybridMean.lean`, whose gaps are six 5ths apart, so it lies outside the triangle; the limits of `Color.lean` hold for it as for any circle with no 5th wider than pure.
+- **Kirnberger II is the precedent for tuning one note between two others.** Its A divides a syntonic comma between the neighbouring 5ths D–A and A–E. Three 3rds span both and are pure, and two more are good: five, where Romantic Meantone's two gaps, a tritone apart, give eight.
+- **On the piano the stretch widens every 3rd.** Romantic Meantone's eight good 3rds stand 11.2 to 13.1 cents wide by name, against the reference octave's 14.4 to 15.7, so they are better than equal steps and mostly no longer within half a syntonic comma. Set inside one octave, Romantic Meantone's circle keeps 18 of the 57 within it and Grammateus's temperament 24: the eight good 3rds of Grammateus begin a cent inside the limit, and four of Romantic Meantone's begin on it. The published sequence trades them: its eight stand about a cent wider than in the circle set in one octave, and its four widest 3rds about 2 cents nearer pure.
 - **The stretch eases a narrow wolf 5th, but not its 4th.** Baroque Clavitone's wolf 5th stands 17.3 to 19.2 cents narrow and its 4th 19.4 to 21.7 wide; Stretched Helmholtz's 14.2 to 16.5 and 16.7 to 19.4; Kirnberger I's 18.2 to 21.2 and 21.4 to 24.9; the Pythagorean wolf 21.9 to 23.7 and 23.9 to 26.0. Quarter-comma meantone's wolf 5th stands 35.5 to 37.3 wide, its wolf major 3rds 40.9 to 45.3 wide, and its wolf minor 3rds 42.5 to 46.4 narrow. Romantic Meantone's narrowest 5th is 9.2 narrow and its widest 4th 14.0 wide.
 
 **The Pleyel tuning** is the traditional French tuning by beat rates, after Cordier, written here from the procedure in `pleyel.py` of the [tuning](https://github.com/alsosprachben/tuning) repository. In the octave F3–F4 the major 3rds and the 6ths F–D, F♯–D♯ and G–E are made to beat at the rates equal temperament has on strings with no inharmonicity, and the 6th A♭–F to beat like the 3rd D♭–F; above, each note makes a 10th that beats like the 3rd on the same bass; below, octaves matched to the 2nd partial. On the Steinway B curve its middle octaves come out about 3 cents wide, its seven octaves from F3 take 11.09 cents of the comma, and its 5ths stand about 1 cent from pure on average. Its major 3rds stand 14.5 to 17.2 cents wide by name, so its five better than equal temperament's, each by under half a cent with no inharmonicity, do not survive the stretch. It is scored on the Steinway B strings, not on a Pleyel's, and no skew is counted for it, since the notes of its octave are each set against several others at once.
@@ -503,9 +509,11 @@ Its key color is set beside the others by the correlation of the twelve keys' co
 | Romantic Meantone | E♭ 6.03 | F♯ 11.07 | 5.04 | 0.73 | 0.86 | 0.32 |
 | Stretched Helmholtz | A 2.33 | F♯ 11.93 | 9.60 | 0.61 | 0.79 | 0.08 |
 | Quarter-comma meantone | F 3.96 | C♯ 26.07 | 22.10 | 0.44 | 0.43 | 0.12 |
+| Grammateus | A♭ 5.49 | F 12.00 | 6.51 | 0.33 | 0.61 | −0.03 |
 | Baroque Clavitone | G 1.30 | E 12.26 | 10.96 | 0.10 | −0.10 | 0.22 |
 | Vallotti | F 5.61 | B 11.33 | 5.72 | 0.09 | 0.00 | 0.09 |
 | Werckmeister III | F 4.70 | F♯ 11.53 | 6.82 | 0.05 | 0.04 | −0.07 |
+| Kirnberger II | C 2.80 | A♭ 11.36 | 8.56 | −0.06 | −0.22 | 0.05 |
 | Kirnberger III | F 4.29 | C♯ 11.33 | 7.03 | −0.08 | −0.22 | −0.01 |
 | Kirnberger I | C 1.18 | A 12.30 | 11.12 | −0.29 | −0.40 | −0.15 |
 | Pythagorean with a wolf | F♯ 1.57 | E♭ 13.01 | 11.44 | −0.51 | −0.55 | −0.21 |

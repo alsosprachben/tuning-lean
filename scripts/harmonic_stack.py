@@ -57,7 +57,12 @@ Historical colored tunings, for comparison
                              over is the wolf, about 36 cents wide
     Pythagorean              eleven pure 5ths; the one left over is the wolf, the Pythagorean
                              comma narrow
+    Grammateus               the naturals by pure 5ths and each sharp halfway between its
+                             neighbours (1518), which leaves B-F# and B-flat to F each half
+                             the Pythagorean comma narrow. Here it is set by its 5ths
     Kirnberger I             pure 5ths, but D-A the syntonic comma narrow and F#-C# the schisma
+    Kirnberger II            pure 5ths, but D-A and A-E each half the syntonic comma narrow
+                             and F#-C# the schisma
     Kirnberger III           C-G-D-A-E a quarter of the syntonic comma narrow, F#-C# the schisma
     Werckmeister III         C-G-D-A and B-F# a quarter of the Pythagorean comma narrow
     Vallotti                 F-C-G-D-A-E-B a sixth of the Pythagorean comma narrow
@@ -264,7 +269,9 @@ SCHEMES = [("reference octave, equal", reference), ("Romantic Meantone as publis
            ("Equal Pythagorean", lambda: chains('w'))]
 HISTORIC = [("quarter-comma meantone", lambda: circle(some(CIRCLE, SYNTONIC / 4))),
             ("Pythagorean, wolf 5th", lambda: circle({})),
+            ("Grammateus", lambda: circle(some(['B', 'A#'], PYTHAGOREAN / 2))),
             ("Kirnberger I", lambda: circle({'D': SYNTONIC, 'F#': SCHISMA})),
+            ("Kirnberger II", lambda: circle({**some('DA', SYNTONIC / 2), 'F#': SCHISMA})),
             ("Kirnberger III", lambda: circle({**some('CGDA', SYNTONIC / 4), 'F#': SCHISMA})),
             ("Werckmeister III", lambda: circle(some('CGDB', PYTHAGOREAN / 4))),
             ("Vallotti", lambda: circle(some('FCGDAE', PYTHAGOREAN / 6)))]
@@ -582,9 +589,11 @@ def colored(tuned):
     print()
     print("The stretch versions: each clavitone sequence against its own circle set inside one")
     print("octave. The widest gap 5th from F3 in cents narrow, cents in the best and worst keys,")
-    print("and cents with every root equally")
+    print(f"and cents with every root equally. Then, of the {len(ref_each)} major 3rds of the stacks, how many lie")
+    print("within half a syntonic comma of pure and how many nearer pure than the reference")
+    print("octave's, and the twelve by name in order, in mean cents from pure")
     print(f"  {'':34s} {'gap':>10s}   {'contrapuntal: best':>18s} {'worst':>9s} {'roots':>6s}   "
-          f"{'chordal: best':>14s} {'worst':>9s} {'roots':>6s}")
+          f"{'chordal: best':>14s} {'worst':>9s} {'roots':>6s}   {'half':>4s} {'better':>6s}")
     for label, suffix, build in FOLDED:
         for title, pitch in ((label, byname[label][0]), (suffix, tune(build(), steinway)[0])):
             w = key('F3')
@@ -594,7 +603,9 @@ def colored(tuned):
                 v = [score(pitch, roots_of_key(t)) for t in range(12)]
                 lo, hi = min(range(12), key=v.__getitem__), max(range(12), key=v.__getitem__)
                 cells.append(f"{NAMES[lo]:>12s} {v[lo]:5.2f} {NAMES[hi]:>3s} {v[hi]:5.2f} {score(pitch, ROOTS):6.2f}")
-            print(f"  {title:34s} " + "   ".join(cells))
+            each = [(abs(d), a) for d, a, _ in between(pitch, 4, 5)]
+            cells.append(f"{sum(d <= half + tol for d, _ in each):4d} {sum(d < ref_each[a] - tol for d, a in each):6d}")
+            print(f"  {title:34s} " + "   ".join(cells) + "    " + " ".join(f"{x:5.1f}" for x in sorted(by_name(pitch))))
     print()
     print("Skew of the colored tunings, every root equally: tuned links between the two notes,")
     print("and skew per cent of the tuner's error on every link")
